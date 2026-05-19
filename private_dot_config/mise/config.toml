@@ -339,7 +339,8 @@ run = """
 echo "🤖 同步 AI CLI 工具链..."
 mkdir -p "$PNPM_HOME"
 pnpm config set --global global-bin-dir "$PNPM_HOME"
-pnpm add -g @anthropic-ai/claude-code @openai/codex @google/gemini-cli @fission-ai/openspec@latest
+pnpm add -g @openai/codex @google/gemini-cli @fission-ai/openspec@latest
+curl -fsSL https://claude.ai/install.sh | bash
 echo "✅ AI 工具链已安装！请运行 'hash -r' 或重启终端。"
 """
 
