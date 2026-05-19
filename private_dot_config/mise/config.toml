@@ -70,7 +70,7 @@ GOPROXY = "https://goproxy.cn,direct"
 PNPM_HOME = "{{env.HOME}}/.local/share/pnpm"
 # 自动将 pnpm / uv tool bin 加入 PATH
 _.path = [
-	"{{env.HOME}}/.local/share/pnpm",
+	"{{env.HOME}}/.local/share/pnpm/bin",
 	"{{env.HOME}}/Library/pnpm",
 	"{{env.HOME}}/.local/bin",
 ]
@@ -100,12 +100,7 @@ echo "✅ 基础环境已完成；如需让当前终端立即生效，请执行 
 
 [tasks."setup:full"]
 description = "安装完整开发环境（基础环境 + Java + Rust + AI）"
-depends = [
-	"setup",
-	"setup:java",
-	"setup:rust",
-	"setup:ai",
-]
+depends = ["setup", "setup:java", "setup:rust", "setup:ai"]
 run = """
 echo "📋 Full Setup 摘要"
 echo "✅ 完整环境已完成；如需让当前终端立即生效，请执行 'source ~/.zshrc'。"
