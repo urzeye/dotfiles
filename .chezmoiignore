@@ -2,6 +2,9 @@ README.md
 .github
 .github/**
 .yamllint.yml
+Library/Preferences/pnpm
+Library/Preferences/pnpm/**
+Library/Preferences/pnpm/rc
 {{- if eq .chezmoi.os "linux" }}
 .Brewfile
 .config/ghostty

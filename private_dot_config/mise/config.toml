@@ -84,15 +84,7 @@ HOMEBREW_NO_INSTALL_CLEANUP = "1"
 # --- Setup Pipeline ---
 [tasks.setup]
 description = "安装基础环境并同步配置"
-depends = [
-	"setup:tools",
-	"setup:apps",
-	"setup:git",
-	"setup:config",
-	"setup:ssh",
-	"setup:ghostty",
-	"setup:shell",
-]
+depends = ["setup:shell"]
 run = """
 echo "📋 Setup 摘要"
 echo "✅ 基础环境已完成；如需让当前终端立即生效，请执行 'source ~/.zshrc'。"
@@ -100,8 +92,12 @@ echo "✅ 基础环境已完成；如需让当前终端立即生效，请执行 
 
 [tasks."setup:full"]
 description = "安装完整开发环境（基础环境 + Java + Rust + AI）"
-depends = ["setup", "setup:java", "setup:rust", "setup:ai"]
+depends = ["setup"]
 run = """
+mise run -o keep-order setup:java
+mise run -o keep-order setup:rust
+mise run -o keep-order --skip-deps setup:ai
+
 echo "📋 Full Setup 摘要"
 echo "✅ 完整环境已完成；如需让当前终端立即生效，请执行 'source ~/.zshrc'。"
 """
@@ -184,6 +180,7 @@ echo "✅ Rust 与 tokei 已同步。"
 [tasks."setup:apps"]
 description = "同步当前平台的系统应用与插件"
 hide = true
+depends = ["setup:tools"]
 run = """
 case "$(uname -s)" in
   Darwin) mise run setup:apps:darwin ;;
@@ -223,7 +220,7 @@ echo "✅ Homebrew 应用、字体与插件已同步。"
 [tasks."setup:git"]
 description = "同步 GitHub CLI 默认配置"
 hide = true
-depends = ["setup:tools"]
+depends = ["setup:apps"]
 run = """
 echo "🔀 同步 GitHub CLI 默认配置..."
 
@@ -238,7 +235,7 @@ echo "✅ gh 配置已同步。"
 [tasks."setup:config"]
 description = "安全应用由 chezmoi 管理的 dotfiles"
 hide = true
-depends = ["setup:apps"]
+depends = ["setup:git"]
 run = """
 echo "🧩 应用 chezmoi 管理的配置..."
 
@@ -310,7 +307,7 @@ fi
 [tasks."setup:ghostty"]
 description = "校验 Ghostty 配置"
 hide = true
-depends = ["setup:apps", "setup:config"]
+depends = ["setup:ssh"]
 run = """
 case "$(uname -s)" in
   Darwin)
@@ -337,8 +334,9 @@ description = "使用 pnpm 全局安装 AI 相关命令行工具链"
 depends = ["setup:tools"]
 run = """
 echo "🤖 同步 AI CLI 工具链..."
-mkdir -p "$PNPM_HOME"
-pnpm config set --global global-bin-dir "$PNPM_HOME"
+PNPM_GLOBAL_BIN_DIR="$PNPM_HOME/bin"
+mkdir -p "$PNPM_GLOBAL_BIN_DIR"
+pnpm config set --global global-bin-dir "$PNPM_GLOBAL_BIN_DIR"
 pnpm add -g @openai/codex @fission-ai/openspec@latest
 curl -fsSL https://claude.ai/install.sh | bash
 echo "✅ AI 工具链已安装！请运行 'hash -r' 或重启终端。"
@@ -347,7 +345,7 @@ echo "✅ AI 工具链已安装！请运行 'hash -r' 或重启终端。"
 [tasks."setup:shell"]
 description = "校验受管 shell 配置是否就位"
 hide = true
-depends = ["setup:tools", "setup:apps", "setup:config"]
+depends = ["setup:ghostty"]
 run = """
 echo "🐚 校验受管 shell 配置..."
 [ -f "$HOME/.zshrc" ] || { echo "~/.zshrc is missing"; exit 1; }

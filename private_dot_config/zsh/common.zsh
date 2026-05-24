@@ -128,6 +128,7 @@ gbc() {
       [[ -z "$branch" ]] && continue
       [[ "$branch" == main || "$branch" == master || "$branch" == "$base_branch" ]] && continue
       [[ -n "$current_branch" && "$branch" == "$current_branch" ]] && continue
+      git show-ref --verify --quiet "refs/heads/$branch" || continue
 
       if (( ! ${+seen_branches[$branch]} )); then
         seen_branches[$branch]=1

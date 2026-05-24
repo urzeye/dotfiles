@@ -9,10 +9,10 @@ git:
     - colorArg: always
       pager: delta --dark --paging=never --line-numbers --syntax-theme='Monokai Extended'
 os:
-  # 保留 lazygit 自己的 {{filename}} / {{line}} 模板变量。
-  edit: 'code --goto {{filename}}:{{line}}'
-  open: 'open "{{filename}}"'
-  openLink: 'open "{{link}}"'
+  # 保留 lazygit 自己的 {{ "{{filename}}" }} / {{ "{{line}}" }} 模板变量。
+  edit: 'code --goto {{ "{{filename}}" }}:{{ "{{line}}" }}'
+  open: '{{ if eq .chezmoi.os "darwin" }}open{{ else }}xdg-open{{ end }} "{{ "{{filename}}" }}"'
+  openLink: '{{ if eq .chezmoi.os "darwin" }}open{{ else }}xdg-open{{ end }} "{{ "{{link}}" }}"'
 update:
   method: never
 notARepository: quit
@@ -52,15 +52,15 @@ customCommands:
   - key: '<c-o>'
     context: 'files'
     description: 'GitHub: open selected file on current branch'
-    command: 'gh browse {{.SelectedFile.Name | quote}} --branch "$(git branch --show-current)"'
+    command: 'gh browse {{ "{{.SelectedFile.Name | quote}}" }} --branch "$(git branch --show-current)"'
     output: none
   - key: '<c-o>'
     context: 'commits,subCommits'
     description: 'GitHub: open selected commit'
-    command: 'gh browse {{.SelectedCommit.Hash}}'
+    command: 'gh browse {{ "{{.SelectedCommit.Hash}}" }}'
     output: none
   - key: '<c-o>'
     context: 'commitFiles'
     description: 'GitHub: open selected file at selected commit'
-    command: 'gh browse {{.SelectedCommitFile.Name | quote}} --commit {{.SelectedCommit.Hash}}'
+    command: 'gh browse {{ "{{.SelectedCommitFile.Name | quote}}" }} --commit {{ "{{.SelectedCommit.Hash}}" }}'
     output: none
