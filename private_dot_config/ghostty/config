@@ -1,46 +1,122 @@
-# 字体设置，依赖本机已安装对应 Nerd Font
+# 使用 JetBrainsMono Nerd Font，保证图标、Powerline 和 Starship 符号正常显示。
 font-family = "JetBrainsMono Nerd Font"
+# 默认字号；14 在 MacBook / 外接屏上通常兼顾可读性和信息密度。
 font-size = 14
+# 开启字体连字，例如把 !=、=> 等符号显示得更紧凑。
 font-feature = "liga"
 
-# 视觉效果：半透明 + 模糊 + macOS 原生 tab 标题栏
+# 使用 Catppuccin Mocha 暗色主题。
 theme = "Catppuccin Mocha"
+# 保持 TERM 为 xterm-256color，优先兼容远程 SSH 服务器上的 terminfo 环境。
 term = xterm-256color
+# macOS 使用原生标签页标题栏，减少自定义标题栏带来的违和感。
 macos-titlebar-style = tabs
-background-opacity = 0.95
-background-blur = 20
-cursor-style = block
-cursor-style-blink = true
+# 设置轻微透明；0.98 基本保持清晰，只留一点背景层次。
+background-opacity = 0.98
+# 设置较低背景模糊，避免长时间读日志和代码时发糊。
+background-blur = 8
+# 使用竖线光标，和 shell integration 的 prompt 光标风格更协调。
+cursor-style = bar
+# 禁用光标闪烁，减少视觉干扰。
+cursor-style-blink = false
+# 输入时自动隐藏鼠标指针，避免遮住文字。
+mouse-hide-while-typing = true
 
-# 布局：给内容区留一点呼吸感，并自动均衡四周因字符网格带来的边缘留白
+# 左右内边距，给终端内容留一点呼吸感。
 window-padding-x = 10
+# 上下内边距，避免文字贴边。
 window-padding-y = 10
+# 自动平衡窗口边缘因字符网格带来的剩余留白。
 window-padding-balance = true
 
-# 新窗口 / 标签页 / 分屏尽量继承当前上下文，减少重复 cd 和重复调字号
+# 新窗口继承当前工作目录，减少重复 cd。
 window-inherit-working-directory = true
+# 新标签页继承当前工作目录。
 tab-inherit-working-directory = true
+# 新标签页插在当前标签页旁边，而不是固定追加到最后。
 window-new-tab-position = current
+# 新分屏继承当前工作目录。
 split-inherit-working-directory = true
+# 新窗口继承当前字号，避免临时调字号后新窗口又变回默认。
 window-inherit-font-size = true
 
-# 交互体验
-copy-on-select = clipboard
-scrollback-limit = 50000000
+# 关闭选中即复制，避免只是选中文字时覆盖系统剪贴板。
+copy-on-select = false
+# 右键显示 Ghostty 原生菜单，保留复制、粘贴、检查等菜单入口。
+right-click-action = context-menu
+# 复制时去掉行尾空格，减少粘贴命令或代码时的尾随空白。
+clipboard-trim-trailing-spaces = true
+# 复制完成后清除选择区域，视觉上更明确。
+selection-clear-on-copy = true
+# scrollback 上限；20MB 比默认更够用，也比 50MB 更省内存。
+scrollback-limit = 20000000
+# 鼠标滚轮灵敏度：触控板精细滚动为 1，传统滚轮为 2。
 mouse-scroll-multiplier = precision:1,discrete:2
+# 只在 Ghostty 未聚焦时发送命令完成通知。
 notify-on-command-finish = unfocused
+# 命令完成通知使用系统通知，不响铃。
 notify-on-command-finish-action = no-bell,notify
+# 命令运行超过 30 秒才通知，避免短命令刷通知。
+notify-on-command-finish-after = 30s
+# 仅把左 Option 当作 Alt，保留右 Option 输入特殊字符的可能性。
 macos-option-as-alt = left
 
-# Shell 集成保持默认 detect，只额外确保 Ghostty 自身命令在终端内可用
-shell-integration-features = path
+# 自动检测 shell integration，启用 prompt、SSH、标题等增强能力。
+shell-integration = detect
+# 启用光标样式、标题、sudo、SSH TERM/terminfo 兼容和 Ghostty PATH 注入。
+shell-integration-features = cursor,title,sudo,ssh-env,ssh-terminfo,path
 
-# 分屏快捷键：Cmd+D 左右分屏，Cmd+Shift+D 上下分屏
+# Cmd+D：向右创建一个新分屏。
 keybind = super+d=new_split:right
+# Cmd+Shift+D：向下创建一个新分屏。
 keybind = super+shift+d=new_split:down
 
-# 分屏导航：Cmd+Option+方向键在各个 split 间切换
+# Cmd+N：打开一个新窗口。
+keybind = super+n=new_window
+# Cmd+T：打开一个新标签页。
+keybind = super+t=new_tab
+# Cmd+W：关闭当前 surface；有分屏时关闭当前分屏，否则关闭当前标签/窗口里的焦点终端。
+keybind = super+w=close_surface
+# Cmd+Shift+W：关闭当前窗口和其中所有标签页/分屏。
+keybind = super+shift+w=close_window
+# Cmd+Option+W：关闭当前标签页和其中所有分屏。
+keybind = super+alt+w=close_tab
+# Cmd+Shift+左箭头：切换到上一个标签页。
+keybind = super+shift+left=previous_tab
+# Cmd+Shift+右箭头：切换到下一个标签页。
+keybind = super+shift+right=next_tab
+# Cmd+Shift+[：把当前标签页向左移动一位。
+keybind = super+shift+left_bracket=move_tab:-1
+# Cmd+Shift+]：把当前标签页向右移动一位。
+keybind = super+shift+right_bracket=move_tab:1
+
+# Cmd+Option+左箭头：焦点切到左侧分屏。
 keybind = super+alt+arrow_left=goto_split:left
+# Cmd+Option+右箭头：焦点切到右侧分屏。
 keybind = super+alt+arrow_right=goto_split:right
+# Cmd+Option+上箭头：焦点切到上方分屏。
 keybind = super+alt+arrow_up=goto_split:up
+# Cmd+Option+下箭头：焦点切到下方分屏。
 keybind = super+alt+arrow_down=goto_split:down
+
+# Cmd+Enter：放大当前分屏，再按一次还原。
+keybind = super+enter=toggle_split_zoom
+# Cmd+Shift+E：把当前窗口内的所有分屏重新均分。
+keybind = super+shift+e=equalize_splits
+# Cmd+Ctrl+左箭头：向左调整当前分屏大小 20 像素。
+keybind = super+ctrl+arrow_left=resize_split:left,20
+# Cmd+Ctrl+右箭头：向右调整当前分屏大小 20 像素。
+keybind = super+ctrl+arrow_right=resize_split:right,20
+# Cmd+Ctrl+上箭头：向上调整当前分屏大小 20 像素。
+keybind = super+ctrl+arrow_up=resize_split:up,20
+# Cmd+Ctrl+下箭头：向下调整当前分屏大小 20 像素。
+keybind = super+ctrl+arrow_down=resize_split:down,20
+
+# Cmd+Shift+Enter：切换当前窗口全屏。
+keybind = super+shift+enter=toggle_fullscreen
+# Cmd+Shift+O：用系统默认编辑器打开 Ghostty 配置文件。
+keybind = super+shift+o=open_config
+# Cmd+Shift+R：重新加载 Ghostty 配置，方便修改后立即生效。
+keybind = super+shift+r=reload_config
+# Cmd+Shift+S：把完整 scrollback 写入临时文件并打开，方便查看长输出。
+keybind = super+shift+s=write_scrollback_file:open
