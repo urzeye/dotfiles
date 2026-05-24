@@ -7,7 +7,6 @@ Library/Preferences/pnpm/**
 Library/Preferences/pnpm/rc
 {{- if eq .chezmoi.os "linux" }}
 .Brewfile
-.local/bin/ghostty
 .config/ghostty
 .config/ghostty/**
 Library

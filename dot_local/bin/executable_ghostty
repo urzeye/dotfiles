@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+find_real_ghostty() {
+  local self
+  local candidate
+
+  self="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/$(basename "${BASH_SOURCE[0]}")"
+
+  case "$(uname -s)" in
+    Darwin)
+      candidate="/Applications/Ghostty.app/Contents/MacOS/ghostty"
+      if [ -x "$candidate" ]; then
+        printf '%s\n' "$candidate"
+        return 0
+      fi
+      ;;
+  esac
+
+  while IFS= read -r candidate; do
+    [ -n "$candidate" ] || continue
+    [ -x "$candidate" ] || continue
+    [ "$(cd "$(dirname "$candidate")" && pwd -P)/$(basename "$candidate")" = "$self" ] && continue
+    printf '%s\n' "$candidate"
+    return 0
+  done < <(type -aP ghostty 2>/dev/null || true)
+
+  return 1
+}
+
+case "$(uname -s)" in
+  Darwin)
+    GHOSTTY_BIN="$(find_real_ghostty)" || {
+      echo "Ghostty.app not found in /Applications." >&2
+      exit 127
+    }
+
+    case "${1:-}" in
+      "")
+        exec open -na Ghostty.app
+        ;;
+      +*|--help|-h|--version|-v)
+        exec "$GHOSTTY_BIN" "$@"
+        ;;
+      *)
+        exec open -na Ghostty.app --args "$@"
+        ;;
+    esac
+    ;;
+  *)
+    GHOSTTY_BIN="$(find_real_ghostty)" || {
+      echo "ghostty binary not found outside this wrapper." >&2
+      exit 127
+    }
+    exec "$GHOSTTY_BIN" "$@"
+    ;;
+esac
