@@ -71,6 +71,10 @@ set nofoldenable
 set foldcolumn=0
 
 " --- Keymaps ---
+let mapleader = "\<Space>"
+nnoremap <Space> <Nop>
+xnoremap <Space> <Nop>
+
 " 快速退出插入模式；在可视模式下也允许用 jk 直接回到 normal。
 inoremap jk <Esc>
 xnoremap jk <Esc>
@@ -86,7 +90,6 @@ onoremap L $
 " --- Clipboard ---
 if has('clipboard')
   set clipboard=
-  let mapleader = "\<Space>"
   nnoremap <leader>y "+y
   xnoremap <leader>y "+y
   nnoremap <leader>Y "+Y
