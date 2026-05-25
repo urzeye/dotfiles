@@ -101,12 +101,20 @@ if has('termguicolors')
   set termguicolors
 endif
 
-" 使用 Vim 自带的高对比暗色主题，避免依赖未安装的外部配色方案。
-try
-  colorscheme habamax
-catch /^Vim\%((\a\+)\)\=:E185/
-  colorscheme desert
-endtry
+" 这些主题由 chezmoi 管理在 ~/.vim/colors 与 ~/.vim/autoload。
+let g:onedark_terminal_italics = 1
+let g:gruvbox_contrast_dark = 'medium'
+let g:solarized_termcolors = 256
+let g:nord_italic_comments = 1
+
+for s:colorscheme in ['onedark', 'gruvbox', 'nord', 'solarized', 'habamax', 'desert']
+  try
+    execute 'colorscheme ' . s:colorscheme
+    break
+  catch /^Vim\%((\a\+)\)\=:E185/
+  endtry
+endfor
+unlet! s:colorscheme
 
 highlight CursorLine cterm=NONE ctermbg=236 guibg=#303030
 highlight LineNr ctermfg=244 guifg=#808080
