@@ -97,25 +97,53 @@ endif
 
 " --- Colors ---
 set background=dark
-if has('termguicolors')
+let s:truecolor_terminal =
+  \ has('termguicolors') &&
+  \ (
+  \   $COLORTERM =~? 'truecolor\|24bit' ||
+  \   $TERM =~? 'truecolor\|24bit' ||
+  \   $TERM_PROGRAM =~? 'iTerm.app\|WezTerm\|vscode' ||
+  \   exists('$KITTY_WINDOW_ID') ||
+  \   exists('$WEZTERM_EXECUTABLE')
+  \ )
+
+if s:truecolor_terminal
   set termguicolors
+elseif has('termguicolors')
+  set notermguicolors
 endif
 
 " 这些主题由 chezmoi 管理在 ~/.vim/colors 与 ~/.vim/autoload。
 let g:onedark_terminal_italics = 1
 let g:gruvbox_contrast_dark = 'medium'
-let g:solarized_termcolors = 256
 let g:nord_italic_comments = 1
 
-for s:colorscheme in ['onedark', 'gruvbox', 'nord', 'solarized', 'habamax', 'desert']
+let s:color_terminal = s:truecolor_terminal || &t_Co >= 256 || $TERM =~? '256color'
+let g:onedark_termcolors = s:color_terminal ? 256 : 16
+let g:solarized_termcolors = s:color_terminal ? 256 : 16
+
+if s:color_terminal
+  let s:colorschemes = ['onedark', 'gruvbox', 'nord', 'solarized', 'habamax', 'desert']
+else
+  let s:colorschemes = ['habamax', 'desert']
+endif
+
+for s:colorscheme in s:colorschemes
   try
     execute 'colorscheme ' . s:colorscheme
     break
   catch /^Vim\%((\a\+)\)\=:E185/
   endtry
 endfor
-unlet! s:colorscheme
+unlet! s:colorscheme s:colorschemes
 
-highlight CursorLine cterm=NONE ctermbg=236 guibg=#303030
-highlight LineNr ctermfg=244 guifg=#808080
-highlight CursorLineNr cterm=bold ctermfg=214 gui=bold guifg=#ffaf00
+if s:color_terminal
+  highlight CursorLine cterm=NONE ctermbg=236 guibg=#303030
+  highlight LineNr ctermfg=244 guifg=#808080
+  highlight CursorLineNr cterm=bold ctermfg=214 gui=bold guifg=#ffaf00
+else
+  highlight CursorLine cterm=NONE ctermbg=NONE
+  highlight LineNr ctermfg=DarkGray
+  highlight CursorLineNr cterm=bold ctermfg=Yellow
+endif
+unlet! s:truecolor_terminal s:color_terminal
