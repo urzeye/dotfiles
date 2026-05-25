@@ -17,8 +17,6 @@ set showtabline=2
 set cmdheight=1
 set wrap
 set updatetime=1000
-set timeoutlen=3000
-set ttimeoutlen=50
 set cursorline
 set signcolumn=yes
 set display=lastline
@@ -52,6 +50,9 @@ augroup dotfiles_vimrc
   " 检测到文件被外部改动时自动重新读取。
   autocmd CursorHold,CursorHoldI * checktime
 
+  " 所有普通编辑窗口默认开启绝对行号 + 相对行号。
+  autocmd VimEnter,BufWinEnter,WinEnter * setlocal number relativenumber
+
   " 重新打开文件时跳回上次退出的位置。
   autocmd BufReadPost *
     \ if line("'\"") > 1 && line("'\"") <= line("$") |
@@ -73,10 +74,6 @@ set nofoldenable
 set foldcolumn=0
 
 " --- Keymaps ---
-let mapleader = "\<Space>"
-nnoremap <Space> <Nop>
-xnoremap <Space> <Nop>
-
 " 快速退出插入模式；在可视模式下也允许用 jk 直接回到 normal。
 inoremap jk <Esc>
 xnoremap jk <Esc>
@@ -88,121 +85,6 @@ xnoremap H ^
 xnoremap L $
 onoremap H ^
 onoremap L $
-
-" --- Clipboard ---
-if has('clipboard')
-  set clipboard=
-  nnoremap <leader>y "+y
-  xnoremap <leader>y "+y
-  nnoremap <leader>Y "+Y
-  nnoremap <leader>p "+p
-  nnoremap <leader>P "+P
-  xnoremap <leader>p "+p
-else
-  function! s:clipboard_copy_command() abort
-    if executable('wl-copy') && !empty($WAYLAND_DISPLAY)
-      return 'wl-copy'
-    elseif executable('xclip') && !empty($DISPLAY)
-      return 'xclip -selection clipboard'
-    elseif executable('xsel') && !empty($DISPLAY)
-      return 'xsel --clipboard --input'
-    elseif executable('pbcopy')
-      return 'pbcopy'
-    endif
-    return ''
-  endfunction
-
-  function! s:clipboard_paste_command() abort
-    if executable('wl-paste') && !empty($WAYLAND_DISPLAY)
-      return 'wl-paste'
-    elseif executable('xclip') && !empty($DISPLAY)
-      return 'xclip -selection clipboard -out'
-    elseif executable('xsel') && !empty($DISPLAY)
-      return 'xsel --clipboard --output'
-    elseif executable('pbpaste')
-      return 'pbpaste'
-    endif
-    return ''
-  endfunction
-
-  function! s:copy_to_system_clipboard(text) abort
-    let l:command = s:clipboard_copy_command()
-    if empty(l:command)
-      echohl WarningMsg
-      echom 'No system clipboard provider found. Install wl-clipboard, xclip, xsel, or a Vim build with +clipboard.'
-      echohl None
-      return
-    endif
-
-    call system(l:command, a:text)
-    if v:shell_error
-      echohl WarningMsg
-      echom 'Failed to copy to system clipboard.'
-      echohl None
-    endif
-  endfunction
-
-  function! s:copy_motion_to_system_clipboard(type) abort
-    let l:save_register = getreg('"')
-    let l:save_register_type = getregtype('"')
-
-    if a:type ==# 'line'
-      silent normal! '[V']y
-    elseif a:type ==# 'block'
-      silent execute "normal! `[\<C-v>`]y"
-    else
-      silent normal! `[v`]y
-    endif
-
-    let l:text = getreg('"')
-    call setreg('"', l:save_register, l:save_register_type)
-    call s:copy_to_system_clipboard(l:text)
-  endfunction
-
-  function! s:copy_visual_to_system_clipboard() abort
-    let l:save_register = getreg('"')
-    let l:save_register_type = getregtype('"')
-    silent normal! gvy
-    let l:text = getreg('"')
-    call setreg('"', l:save_register, l:save_register_type)
-    call s:copy_to_system_clipboard(l:text)
-  endfunction
-
-  function! s:copy_lines_to_system_clipboard(count) abort
-    let l:last_line = line('.') + a:count - 1
-    call s:copy_to_system_clipboard(join(getline('.', l:last_line), "\n") . "\n")
-  endfunction
-
-  function! s:paste_from_system_clipboard(before_cursor) abort
-    let l:command = s:clipboard_paste_command()
-    if empty(l:command)
-      echohl WarningMsg
-      echom 'No system clipboard provider found. Install wl-clipboard, xclip, xsel, or a Vim build with +clipboard.'
-      echohl None
-      return
-    endif
-
-    let l:text = system(l:command)
-    if v:shell_error
-      echohl WarningMsg
-      echom 'Failed to read from system clipboard.'
-      echohl None
-      return
-    endif
-
-    let l:save_register = getreg('"')
-    let l:save_register_type = getregtype('"')
-    call setreg('"', l:text)
-    execute 'normal! ' . (a:before_cursor ? 'P' : 'p')
-    call setreg('"', l:save_register, l:save_register_type)
-  endfunction
-
-  nnoremap <silent> <leader>y :<C-u>set operatorfunc=<SID>copy_motion_to_system_clipboard<CR>g@
-  xnoremap <silent> <leader>y :<C-u>call <SID>copy_visual_to_system_clipboard()<CR>
-  nnoremap <silent> <leader>Y :<C-u>call <SID>copy_lines_to_system_clipboard(v:count1)<CR>
-  nnoremap <silent> <leader>p :<C-u>call <SID>paste_from_system_clipboard(0)<CR>
-  nnoremap <silent> <leader>P :<C-u>call <SID>paste_from_system_clipboard(1)<CR>
-endif
 
 " --- Colors ---
 set background=dark
@@ -218,7 +100,7 @@ endif
 
 highlight Normal ctermfg=White ctermbg=DarkGray guifg=#d0d0d0 guibg=#262626
 highlight CursorLine term=NONE cterm=NONE ctermbg=Black guibg=#303030
-highlight LineNr ctermfg=Black ctermbg=DarkGray guifg=#808080 guibg=#262626
+highlight LineNr term=NONE cterm=NONE ctermfg=White ctermbg=DarkGray guifg=#b0b0b0 guibg=#262626
 highlight CursorLineNr cterm=bold ctermfg=Yellow ctermbg=Black gui=bold guifg=#ffcc66 guibg=#303030
 highlight Visual ctermfg=White ctermbg=Blue guifg=#ffffff guibg=#3a5f87
 highlight Search ctermfg=Black ctermbg=Yellow guifg=#111111 guibg=#ffd75f
