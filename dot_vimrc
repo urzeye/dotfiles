@@ -7,15 +7,22 @@ set encoding=utf-8
 
 " --- UI ---
 set number
+set relativenumber
 set scrolloff=7
 set wildmenu
 set showmatch
 set matchtime=2
 set laststatus=2
 set showtabline=2
-set cmdheight=2
+set cmdheight=1
 set wrap
 set updatetime=1000
+set cursorline
+set signcolumn=yes
+set display=lastline
+set linebreak
+set list
+set listchars=tab:>-,trail:.,extends:>,precedes:<,nbsp:+
 
 " --- Search ---
 set ignorecase
@@ -34,6 +41,8 @@ set autoindent
 set smartindent
 set autoread
 set switchbuf=useopen,usetab,newtab
+set splitbelow
+set splitright
 
 augroup dotfiles_vimrc
   autocmd!
@@ -66,12 +75,9 @@ set foldcolumn=0
 inoremap jk <Esc>
 xnoremap jk <Esc>
 
-" H / L 统一表示跳到当前行首 / 行尾。
-" 同时覆盖 normal、insert、visual、operator-pending，保证移动与 d/c/y 等操作行为一致。
+" H / L 在 normal / visual / operator-pending 下表示跳到当前行首 / 行尾。
 nnoremap H ^
 nnoremap L $
-inoremap H <C-o>^
-inoremap L <C-o>$
 xnoremap H ^
 xnoremap L $
 onoremap H ^
@@ -79,7 +85,14 @@ onoremap L $
 
 " --- Clipboard ---
 if has('clipboard')
-  set clipboard=unnamedplus
+  set clipboard=
+  let mapleader = "\<Space>"
+  nnoremap <leader>y "+y
+  xnoremap <leader>y "+y
+  nnoremap <leader>Y "+Y
+  nnoremap <leader>p "+p
+  nnoremap <leader>P "+P
+  xnoremap <leader>p "+p
 endif
 
 " --- Colors ---
@@ -88,5 +101,13 @@ if has('termguicolors')
   set termguicolors
 endif
 
-" 使用 Vim 自带的暗色主题，避免依赖未安装的外部配色方案。
-silent! colorscheme desert
+" 使用 Vim 自带的高对比暗色主题，避免依赖未安装的外部配色方案。
+try
+  colorscheme habamax
+catch /^Vim\%((\a\+)\)\=:E185/
+  colorscheme desert
+endtry
+
+highlight CursorLine cterm=NONE ctermbg=236 guibg=#303030
+highlight LineNr ctermfg=244 guifg=#808080
+highlight CursorLineNr cterm=bold ctermfg=214 gui=bold guifg=#ffaf00
