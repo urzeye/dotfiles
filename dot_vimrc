@@ -97,53 +97,31 @@ endif
 
 " --- Colors ---
 set background=dark
-let s:truecolor_terminal =
-  \ has('termguicolors') &&
-  \ (
-  \   $COLORTERM =~? 'truecolor\|24bit' ||
-  \   $TERM =~? 'truecolor\|24bit' ||
-  \   $TERM_PROGRAM =~? 'iTerm.app\|WezTerm\|vscode' ||
-  \   exists('$KITTY_WINDOW_ID') ||
-  \   exists('$WEZTERM_EXECUTABLE')
-  \ )
-
-if s:truecolor_terminal
-  set termguicolors
-elseif has('termguicolors')
+if has('termguicolors')
   set notermguicolors
 endif
 
-" 这些主题由 chezmoi 管理在 ~/.vim/colors 与 ~/.vim/autoload。
-let g:onedark_terminal_italics = 1
-let g:gruvbox_contrast_dark = 'medium'
-let g:nord_italic_comments = 1
-
-let s:color_terminal = s:truecolor_terminal || &t_Co >= 256 || $TERM =~? '256color'
-let g:onedark_termcolors = s:color_terminal ? 256 : 16
-let g:solarized_termcolors = s:color_terminal ? 256 : 16
-
-if s:color_terminal
-  let s:colorschemes = ['onedark', 'gruvbox', 'nord', 'solarized', 'habamax', 'desert']
-else
-  let s:colorschemes = ['habamax', 'desert']
+" 保守的 16 色配置：不依赖终端 truecolor/256 色能力，避免 Linux 上变成纯蓝背景。
+highlight clear
+if exists('syntax_on')
+  syntax reset
 endif
 
-for s:colorscheme in s:colorschemes
-  try
-    execute 'colorscheme ' . s:colorscheme
-    break
-  catch /^Vim\%((\a\+)\)\=:E185/
-  endtry
-endfor
-unlet! s:colorscheme s:colorschemes
-
-if s:color_terminal
-  highlight CursorLine cterm=NONE ctermbg=236 guibg=#303030
-  highlight LineNr ctermfg=244 guifg=#808080
-  highlight CursorLineNr cterm=bold ctermfg=214 gui=bold guifg=#ffaf00
-else
-  highlight CursorLine cterm=NONE ctermbg=NONE
-  highlight LineNr ctermfg=DarkGray
-  highlight CursorLineNr cterm=bold ctermfg=Yellow
-endif
-unlet! s:truecolor_terminal s:color_terminal
+highlight Normal ctermfg=White ctermbg=DarkGray guifg=#d0d0d0 guibg=#262626
+highlight CursorLine term=NONE cterm=NONE ctermbg=Black guibg=#303030
+highlight LineNr ctermfg=Black ctermbg=DarkGray guifg=#808080 guibg=#262626
+highlight CursorLineNr cterm=bold ctermfg=Yellow ctermbg=Black gui=bold guifg=#ffcc66 guibg=#303030
+highlight Visual ctermfg=White ctermbg=Blue guifg=#ffffff guibg=#3a5f87
+highlight Search ctermfg=Black ctermbg=Yellow guifg=#111111 guibg=#ffd75f
+highlight IncSearch cterm=bold ctermfg=Black ctermbg=Yellow gui=bold guifg=#111111 guibg=#ffd75f
+highlight StatusLine cterm=bold ctermfg=White ctermbg=Black gui=bold guifg=#e6e6e6 guibg=#1c1c1c
+highlight StatusLineNC ctermfg=DarkGray ctermbg=Black guifg=#808080 guibg=#1c1c1c
+highlight Comment ctermfg=Green guifg=#7fbf7f
+highlight Constant ctermfg=Magenta guifg=#d787d7
+highlight String ctermfg=Yellow guifg=#d7af5f
+highlight Identifier ctermfg=Cyan guifg=#87d7d7
+highlight Statement cterm=bold ctermfg=Yellow gui=bold guifg=#ffd75f
+highlight PreProc ctermfg=Magenta guifg=#d787d7
+highlight Type ctermfg=Cyan guifg=#87d7d7
+highlight Special ctermfg=Yellow guifg=#ffd75f
+highlight Error cterm=bold ctermfg=White ctermbg=Red gui=bold guifg=#ffffff guibg=#d70000
