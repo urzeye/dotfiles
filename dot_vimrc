@@ -17,6 +17,8 @@ set showtabline=2
 set cmdheight=1
 set wrap
 set updatetime=1000
+set timeoutlen=3000
+set ttimeoutlen=50
 set cursorline
 set signcolumn=yes
 set display=lastline
