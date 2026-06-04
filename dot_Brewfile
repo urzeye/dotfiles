@@ -1,4 +1,5 @@
 brew "chezmoi"
+brew "loop"
 brew "mas"
 brew "mole"
 brew "zsh-autosuggestions"

@@ -20,7 +20,7 @@ uv = "latest"
 atuin = "18.13.3"
 lazygit = "0.60.0"
 starship = "1.24.2"
-"github:urzeye/lazyssh" = "0.5.2"
+"github:urzeye/lazyssh" = "v2026.6.4"
 
 # --- 搜索与导航 ---
 fd = "10.4.2"
