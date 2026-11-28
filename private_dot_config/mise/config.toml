@@ -149,5 +149,4 @@ echo "✅ 完整开发环境已同步；如需当前终端立即生效，请执�
 """
 
 [settings]
-plugin_autoupdate_last_check_duration = "24h"
 trusted_config_paths = ["~/.local/share/chezmoi"]
