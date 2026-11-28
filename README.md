@@ -181,6 +181,7 @@ ssh-keygen -t ed25519 -a 64 -f ~/.ssh/id_ed25519 -C "$(whoami)@$(hostname)-$(dat
 | `~/.ssh/config`、`~/.ssh/config.d/00-defaults.conf`、`~/.ssh/config.local.example` | 通用 | SSH 分层配置骨架 |
 | `~/.Brewfile` | macOS | Homebrew CLI、桌面应用与字体声明 |
 | `~/.config/ghostty/{config,keybinds.md}`、`~/.local/bin/ghostty` | macOS | Ghostty 配置、快捷键速查文档（`gkeys`）与 CLI 启动器封装 |
+| `~/.config/karabiner/karabiner.json` | macOS | Karabiner-Elements 外接键盘改键配置 |
 | `~/Library/Application Support/lazygit/config.yml` | macOS | Lazygit 配置（由公共模板渲染） |
 | `~/.config/lazygit/config.yml` | Linux | Lazygit 配置（由公共模板渲染） |
 

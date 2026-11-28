@@ -10,6 +10,8 @@ Library/Preferences/**
 .Brewfile
 .config/ghostty
 .config/ghostty/**
+.config/karabiner
+.config/karabiner/**
 .local/bin/ghostty
 Library
 Library/**

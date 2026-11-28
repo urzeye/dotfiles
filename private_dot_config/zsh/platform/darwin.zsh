@@ -1,6 +1,7 @@
 # macOS-specific shell tweaks.
 
-alias jb='open -a "JetBrains Toolbox"'
+# OrbStack CLI 与 Zsh 补全（如已安装）。
+[ -f "$HOME/.orbstack/shell/init.zsh" ] && source "$HOME/.orbstack/shell/init.zsh"
 
 # 查看或按关键词搜索 Ghostty 快捷键速查文档。
 gkeys() {

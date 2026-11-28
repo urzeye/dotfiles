@@ -1,21 +1,32 @@
-# CLI 基础依赖
+# CLI 基础依赖与实用工具
 brew "chezmoi"
+brew "ffmpeg"
 brew "git"
 brew "mas"
 brew "mise"
 brew "mole"
+brew "mtr"
 brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 
 # 桌面应用与字体
+cask "1password"
+cask "1password-cli"
+cask "alt-tab"
+cask "betterdisplay"
+cask "beyond-compare"
 cask "flykey"
 cask "font-jetbrains-mono-nerd-font"
 cask "ghostty"
-cask "jetbrains-toolbox"
+cask "google-chrome"
 cask "jordanbaird-ice"
 cask "karabiner-elements"
 cask "loop"
+cask "mos"
+cask "orbstack"
+cask "reqable"
 cask "visual-studio-code"
 
 # Mac App Store
 mas "Amphetamine", id: 937984704
+mas "The Unarchiver", id: 425424353

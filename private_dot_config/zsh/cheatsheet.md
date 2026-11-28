@@ -23,6 +23,7 @@
 | `cat` | `bat`（Catppuccin Mocha 主题） | 语法高亮查看文件 |
 | `rg` | `rg --smart-case` | 超快全文搜索（小写忽略大小写，含大写严格匹配；原生 `grep`/`find` 未覆写） |
 | `fd` | 现代 `find` | 快速按名找文件/目录 |
+| `dust` | 彩色目录空间占用树 | 现代 `du` 替代，快速定位磁盘大文件 |
 | `fe [词]` | `fd + fzf` 选文件并用 `vim` 打开 | 模糊找并直接编辑 |
 | `fcd [词]` | `fd + fzf` 选目录并 `cd` | 跨目录快速跳转 |
 | `fkill [信号]` | `fzf` 多选进程并 `kill`（默认 `-9`） | 交互式杀进程 |
@@ -104,7 +105,6 @@
 | `ni` / `ns` / `nd` / `nb` | `pnpm install` / `pnpm start` / `pnpm dev` / `pnpm build` |
 | `mc` / `mi` / `mdt` | `mvn clean` / `mvn install` / `mvn dependency:tree` |
 | `mcp` / `mist` | `mvn clean package -DskipTests` / `mvn install -DskipTests` |
-| `jb`（macOS） | 打开 JetBrains Toolbox |
 
 ## 7. Ghostty 核心 8 键（macOS）
 
