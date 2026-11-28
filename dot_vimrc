@@ -4,6 +4,15 @@
 syntax on
 filetype plugin indent on
 set encoding=utf-8
+set mouse=a
+set noswapfile
+
+" 打通系统剪贴板（macOS 用 unnamed，Linux X11/Wayland 优先 unnamedplus）。
+if has('unnamedplus')
+  set clipboard=unnamed,unnamedplus
+elseif has('clipboard')
+  set clipboard=unnamed
+endif
 
 " --- UI ---
 set number
@@ -50,9 +59,6 @@ augroup dotfiles_vimrc
   " 检测到文件被外部改动时自动重新读取。
   autocmd CursorHold,CursorHoldI * checktime
 
-  " 所有普通编辑窗口默认开启绝对行号 + 相对行号。
-  autocmd VimEnter,BufWinEnter,WinEnter * setlocal number relativenumber
-
   " 重新打开文件时跳回上次退出的位置。
   autocmd BufReadPost *
     \ if line("'\"") > 1 && line("'\"") <= line("$") |
@@ -74,6 +80,15 @@ set nofoldenable
 set foldcolumn=0
 
 " --- Keymaps ---
+" Leader 键使用空格（Normal 模式下空格与 l 重复，大拇指最顺手）。
+let mapleader = " "
+nnoremap <Space> <Nop>
+
+" 双击空格清除搜索高亮；快速保存 / 退出。
+nnoremap <silent> <Leader><Space> :nohlsearch<CR>
+nnoremap <Leader>w :w<CR>
+nnoremap <Leader>q :q<CR>
+
 " 快速退出插入模式；在可视模式下也允许用 jk 直接回到 normal。
 inoremap jk <Esc>
 xnoremap jk <Esc>
@@ -92,15 +107,16 @@ if has('termguicolors')
   set notermguicolors
 endif
 
-" 保守的 16 色配置：不依赖终端 truecolor/256 色能力，避免 Linux 上变成纯蓝背景。
+" 保守的 16 色配置 + 透明背景（ctermbg=NONE）：
+" 在 Ghostty 下自然融入 Catppuccin Mocha 半透明背景，在 Linux SSH 下也不易发蓝。
 highlight clear
 if exists('syntax_on')
   syntax reset
 endif
 
-highlight Normal ctermfg=White ctermbg=DarkGray guifg=#d0d0d0 guibg=#262626
+highlight Normal ctermfg=White ctermbg=NONE guifg=#d0d0d0 guibg=NONE
 highlight CursorLine term=NONE cterm=NONE ctermbg=Black guibg=#303030
-highlight LineNr term=NONE cterm=NONE ctermfg=White ctermbg=DarkGray guifg=#b0b0b0 guibg=#262626
+highlight LineNr term=NONE cterm=NONE ctermfg=DarkGray ctermbg=NONE guifg=#808080 guibg=NONE
 highlight CursorLineNr cterm=bold ctermfg=Yellow ctermbg=Black gui=bold guifg=#ffcc66 guibg=#303030
 highlight Visual ctermfg=White ctermbg=Blue guifg=#ffffff guibg=#3a5f87
 highlight Search ctermfg=Black ctermbg=Yellow guifg=#111111 guibg=#ffd75f
