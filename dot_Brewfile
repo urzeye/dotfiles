@@ -1,16 +1,21 @@
+# CLI 基础依赖
 brew "chezmoi"
-brew "loop"
+brew "git"
 brew "mas"
+brew "mise"
 brew "mole"
 brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 
-mas "Amphetamine", id: 937984704
-
-cask "karabiner-elements"
+# 桌面应用与字体
+cask "flykey"
 cask "font-jetbrains-mono-nerd-font"
 cask "ghostty"
-cask "visual-studio-code"
 cask "jetbrains-toolbox"
-cask "flykey"
 cask "jordanbaird-ice"
+cask "karabiner-elements"
+cask "loop"
+cask "visual-studio-code"
+
+# Mac App Store
+mas "Amphetamine", id: 937984704

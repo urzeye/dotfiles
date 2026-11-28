@@ -14,7 +14,6 @@ install_with_apt() {
     ca-certificates \
     curl \
     git \
-    jq \
     tar \
     unzip \
     xz-utils \
@@ -30,7 +29,6 @@ install_with_dnf() {
     gcc \
     gcc-c++ \
     git \
-    jq \
     make \
     tar \
     unzip \
@@ -87,7 +85,7 @@ if [ ! -x "$HOME/.local/bin/chezmoi" ]; then
 fi
 
 if [ ! -x "$HOME/.local/bin/mise" ]; then
-  curl https://mise.run | sh >/dev/null
+  curl -fsSL https://mise.run | sh >/dev/null
 fi
 
 BASH_BOOTSTRAP_BEGIN="# >>> dotfiles bootstrap >>>"
@@ -119,9 +117,9 @@ if command -v zsh >/dev/null 2>&1; then
   fi
 fi
 
-"$HOME/.local/bin/chezmoi" init --apply https://github.com/urzeye/dotfiles.git
-cd "$HOME/.config/mise"
-"$HOME/.local/bin/mise" run -o keep-order setup
+chezmoi init --apply https://github.com/urzeye/dotfiles.git
+mise trust "$HOME/.config/mise/config.toml"
+mise run -o keep-order setup
 
 cat <<'EOF'
 Linux bootstrap complete.
@@ -130,7 +128,7 @@ Now:
   exec zsh
 
 Optional after entering zsh:
-  mise run setup:java
-  mise run setup:rust
+  mise use --path ~/.config/mise/config.local.toml java@oracle-graalvm-25 maven@latest
+  mise use --path ~/.config/mise/config.local.toml rust@latest tokei@latest
   mise run setup:ai
 EOF

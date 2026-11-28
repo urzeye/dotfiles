@@ -29,7 +29,7 @@ jobs:
 
       - name: Install mise
         run: |
-          curl https://mise.run | sh
+          curl -fsSL https://mise.run | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Install validation tools
@@ -44,18 +44,30 @@ jobs:
         run: |
           export PATH="$HOME/.local/bin:$PATH"
 
-          bash -n bootstrap/*.sh
+          bash -n bootstrap/*.sh dot_local/bin/executable_ghostty
           zsh -n private_dot_zshrc private_dot_config/zsh/*.zsh private_dot_config/zsh/platform/*.zsh
-          mise x shellcheck@0.11.0 -- shellcheck bootstrap/*.sh
+          mise x shellcheck@0.11.0 -- shellcheck bootstrap/*.sh dot_local/bin/executable_ghostty
           mise x actionlint@1.7.11 -- actionlint
           mise x taplo@0.10.0 -- taplo check private_dot_config/mise/config.toml private_dot_config/starship.toml
           mise x yamllint@1.38.0 -- yamllint -c .yamllint.yml \
             .github/workflows/ci.yml \
             .chezmoitemplates/lazygit-config.yml.tmpl
 
-      - name: Validate chezmoi apply in a temp home
+      - name: Validate chezmoi apply and mise config in a temp home
         shell: bash
         run: |
           export PATH="$HOME/.local/bin:$PATH"
           tmp_home="$(mktemp -d)"
           chezmoi init --apply --guess-repo-url=false -D "$tmp_home" "$GITHUB_WORKSPACE"
+
+          # 确保仓库元文件与引导脚本不会泄漏到目标 HOME
+          test ! -e "$tmp_home/bootstrap"
+          test ! -e "$tmp_home/README.md"
+          test ! -e "$tmp_home/.local/bin/ghostty"
+
+          # 验证渲染后的 mise 配置与任务列表可被正常解析
+          MISE_CONFIG_DIR="$tmp_home/.config/mise" mise trust "$tmp_home/.config/mise/config.toml"
+          tasks="$(MISE_CONFIG_DIR="$tmp_home/.config/mise" mise tasks --no-header | awk '{print $1}')"
+          echo "$tasks" | grep -qx 'setup'
+          echo "$tasks" | grep -qx 'setup:ai'
+          echo "$tasks" | grep -qx 'setup:full'
