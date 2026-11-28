@@ -79,12 +79,17 @@
 | 命令 | 作用 |
 | --- | --- |
 | `lg` | 启动 `lazygit` |
-| `gst` / `gsw` / `gcm` | `git status` / `git switch` / `git commit -m` |
-| `gp` / `gl` | `git push`（已开 `autoSetupRemote`）/ `git pull`（`ff = only`） |
+| `gst` / `gd` / `gds` | `git status` / `git diff` / `git diff --staged` |
+| `gsw` / `gswc <分支>` | `git switch`（`gsw -` 回上个分支） / 新建并切换分支（`git switch -c`） |
+| `gsm` | 自动识别 `main`/`master` 并执行 `git switch <主干> && git pull` |
+| `gswt <分支>` | 自动 `fetch` 并跟踪远程分支（支持 `gswt feat/foo` 或 `gswt origin/feat/foo`） |
+| `gsync [主干]` | `git fetch --prune origin && git rebase origin/<主干>`（当前分支同步主干） |
+| `gcm` / `gcan` / `gundo` | `git commit -m` / 追加进上次提交（`--amend --no-edit`） / 软撤回上次提交（`reset --soft HEAD~1`） |
+| `gp` / `gpf` / `gl` | `git push` / 安全强推（`--force-with-lease`） / `git pull` |
 | `glg` | 彩色图形化提交历史日志 |
 | `fco` | `fzf` 模糊选择本地或远程分支并切换 |
 | `fgh` | `fzf` 实时预览提交 diff，回车查看完整 commit |
-| `gbc [base]` | 一键清理已合并到 `main`（含 GitHub squash-merge PR）的本地分支 |
+| `gbc [base]` | 一键清理已合并到主干（含 GitHub squash-merge PR）的本地分支 |
 
 ### 已启用的 Git 现代化默认配置
 - **高质量 Diff**：`delta` 并排高亮（`Catppuccin Mocha`）、`diff.algorithm = histogram`、`diff.colorMoved = default`。

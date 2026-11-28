@@ -29,9 +29,15 @@ alias jqp='jq -C -S'
 alias lg='lazygit'
 alias lssh='lazyssh'
 alias gst='git status'        # gst = git status
+alias gd='git diff'           # gd  = git diff
+alias gds='git diff --staged' # gds = git diff staged
 alias gsw='git switch'        # gsw = git switch
+alias gswc='git switch -c'    # gswc = git switch -c (new branch)
 alias gcm='git commit -m'     # gcm = git commit message
+alias gcan='git commit --amend --no-edit'
+alias gundo='git reset --soft HEAD~1'
 alias gp='git push'           # gp = git push
+alias gpf='git push --force-with-lease'
 alias gl='git pull'           # gl = git pull
 alias glg="git log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit"
 
@@ -93,11 +99,64 @@ fco() {
   git switch -- "$(echo "$branch" | sed "s/.* //" | sed "s#remotes/[^/]*/##")"
 }
 
+# Detect the repository's default branch (origin/HEAD -> main -> master).
+_git_default_branch() {
+  local ref
+  ref=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null) && {
+    printf '%s\n' "${ref#origin/}"
+    return 0
+  }
+  for ref in main master; do
+    if git show-ref --verify --quiet "refs/heads/$ref"; then
+      printf '%s\n' "$ref"
+      return 0
+    fi
+  done
+  return 1
+}
+
+# Switch to the default branch (main/master) and pull latest changes.
+gsm() {
+  local base
+  git rev-parse --git-dir >/dev/null 2>&1 || { echo 'Not a git repository.'; return 1; }
+  base=$(_git_default_branch) || { echo 'Could not detect default branch (main/master).'; return 1; }
+  git switch "$base" && git pull
+}
+
+# Fetch and track a remote branch: `gswt feat/foo` or `gswt origin/feat/foo`.
+gswt() {
+  local input="$1" remote="origin" branch
+  git rev-parse --git-dir >/dev/null 2>&1 || { echo 'Not a git repository.'; return 1; }
+  [ -n "$input" ] || { echo 'usage: gswt [remote/]<branch>'; return 1; }
+
+  if [[ "$input" == */* ]] && git remote | grep -Fxq "${input%%/*}"; then
+    remote="${input%%/*}"
+    branch="${input#*/}"
+  else
+    branch="$input"
+  fi
+
+  git fetch "$remote" "$branch" || return 1
+  if git show-ref --verify --quiet "refs/heads/$branch"; then
+    git switch "$branch"
+  else
+    git switch --track "$remote/$branch"
+  fi
+}
+
+# Fetch origin and rebase the current branch onto the latest default branch.
+gsync() {
+  local base
+  git rev-parse --git-dir >/dev/null 2>&1 || { echo 'Not a git repository.'; return 1; }
+  base="${1:-$(_git_default_branch)}" || { echo 'Could not detect default branch (main/master).'; return 1; }
+  git fetch --prune origin && git rebase "origin/$base"
+}
+
 # Delete local branches that are already merged into a base branch.
 # Git's --merged only catches ancestry-based merges, so we also use `gh` to
 # pick up squash-merged PR branches when it's available.
 gbc() {
-  local base_branch="${1:-main}"
+  local base_branch="${1:-$(_git_default_branch 2>/dev/null || echo main)}"
   local current_branch
   local branch
   local -a merged_branches squash_merged_branches
