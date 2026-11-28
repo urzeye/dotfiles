@@ -36,12 +36,13 @@ if [ -z "$BREW_BIN" ]; then
 fi
 
 BIN_DIR="$(dirname "$BREW_BIN")"
+export PATH="$BIN_DIR:$HOME/.local/bin:$PATH"
 
 "$BREW_BIN" install git chezmoi mise
 
-"$BIN_DIR/chezmoi" init --apply https://github.com/urzeye/dotfiles.git
-cd "$HOME/.config/mise"
-"$BIN_DIR/mise" run -o keep-order setup:full
+chezmoi init --apply https://github.com/urzeye/dotfiles.git
+mise trust "$HOME/.config/mise/config.toml"
+mise run -o keep-order setup:full
 
 cat <<'EOF'
 macOS bootstrap complete.

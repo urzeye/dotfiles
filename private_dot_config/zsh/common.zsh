@@ -91,7 +91,7 @@ fgh() {
 fco() {
   local branch
   branch=$(git branch --all | grep -v "[*]" | fzf +m) &&
-  git switch $(echo "$branch" | sed "s/.* //" | sed "s#remotes/[^/]*/##")
+  git switch -- "$(echo "$branch" | sed "s/.* //" | sed "s#remotes/[^/]*/##")"
 }
 
 # Delete local branches that are already merged into a base branch.
@@ -171,8 +171,13 @@ lazyssh() {
   fi
 
   if [ ! -f "$managed_config_path" ]; then
-    echo "~/.ssh/config.local 不存在。先运行 'mr setup:ssh'，或从 ~/.ssh/config.local.example 复制一份。"
-    return 1
+    mkdir -p "$HOME/.ssh" "$HOME/.ssh/config.d"
+    chmod 700 "$HOME/.ssh"
+    cat > "$managed_config_path" <<'EOF'
+# Managed by you and lazyssh (not tracked by chezmoi).
+# Add personal SSH hosts below, or manage them with `lazyssh`.
+EOF
+    chmod 600 "$managed_config_path"
   fi
 
   command lazyssh \

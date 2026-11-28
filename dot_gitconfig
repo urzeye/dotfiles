@@ -34,3 +34,6 @@
 [user]
 	name = urzeye
 	email = urzeye@163.com
+
+[include]
+	path = ~/.gitconfig.local

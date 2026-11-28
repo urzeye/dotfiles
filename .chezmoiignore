@@ -2,13 +2,15 @@ README.md
 .github
 .github/**
 .yamllint.yml
-Library/Preferences/pnpm
-Library/Preferences/pnpm/**
-Library/Preferences/pnpm/rc
+bootstrap
+bootstrap/**
+Library/Preferences
+Library/Preferences/**
 {{- if eq .chezmoi.os "linux" }}
 .Brewfile
 .config/ghostty
 .config/ghostty/**
+.local/bin/ghostty
 Library
 Library/**
 {{- end }}
