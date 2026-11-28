@@ -122,7 +122,7 @@ mise run setup:ai
 
 ## 常用工作流与速查
 
-> 终端内随时运行 **`dh`** 查看完整速查手册：支持按模块查看（`dh vim`、`dh git`、`dh mise`、`dh ghostty`）或全文检索（`dh 分支`、`dh 剪贴板`）。
+> 终端内随时运行 **`dh`** 查看完整速查手册：支持按模块查看（`dh vim`、`dh vscode`、`dh git`、`dh mise`、`dh ghostty`）或全文检索（`dh 分支`、`dh 书签`、`dh 剪贴板`）。
 
 ### Shell 别名与函数（`~/.config/zsh/common.zsh`）
 

@@ -1,6 +1,6 @@
 # Dotfiles 详版速查手册
 
-> 终端随时查看：**`dh`**（全文分页）、**`dh <模块>`**（如 `dh zsh`、`dh files`、`dh git`、`dh vim`、`dh ghostty`、`dh mise`、`dh dev`）、**`dh <关键词>`**（如 `dh 分屏`、`dh 分支`、`dh 剪贴板`）。
+> 终端随时查看：**`dh`**（全文分页）、**`dh <模块>`**（如 `dh zsh`、`dh files`、`dh git`、`dh vim`、`dh vscode`、`dh ghostty`、`dh mise`、`dh dev`）、**`dh <关键词>`**（如 `dh 分屏`、`dh 书签`、`dh surround`、`dh 剪贴板`）。
 
 ---
 
@@ -127,7 +127,7 @@
 | `空格 + p` / `空格 + P` | Normal | 从系统剪贴板粘贴（光标后 / 光标前） |
 | `空格 + p` | Visual | 用系统剪贴板替换选中文本（不污染任何寄存器） |
 | `空格 + d` | Normal / Visual | 删除到黑洞寄存器（`"_d`，绝不覆盖剪贴板与寄存器） |
-| `p` | Visual | 粘贴后不将旧选中文本覆盖进寄存器（`pgvy`） |
+| `p` | Visual | 粘贴后不将旧选中文本覆盖进寄存器（`"_dP`） |
 | `>` / `<` | Visual | 缩进 / 反缩进并保持选中状态 |
 | `空格 + v` | Normal | 选中光标下整个单词（`viw`） |
 | `空格 + a` / `空格 + '` | Normal | 标记位置并全选（`maggVG`） / 跳回原标记位置（`` `a ``） |
@@ -284,3 +284,102 @@ chezmoi update                            # 从远端拉取并应用
 | Mos / BetterDisplay / Amphetamine | 鼠标平滑滚动 / 外接屏 HiDPI 与亮度 / 防休眠 |
 | Beyond Compare / Reqable | 文件与目录三方对比 / HTTP 抓包与接口调试 |
 | Mole（`mole`） | macOS 空间与缓存清理工具 |
+
+---
+
+## 8. VS Code、VSCodeVim 与插件（VSCode / Code / Plugins）
+
+> **同步分工**：VS Code 配置与插件由 **Settings Sync** 托管（云端已自动按 `mac` / `windows` 拆开 `keybindings.json`，`settings.json` 双平台共享）；本速查文档由 `chezmoi` 托管，随时在终端执行 **`dh vscode`** 或 **`dh <关键词>`** 查阅。  
+> **实时真值入口**：忘命令按 **`Cmd+Shift+A`**（命令面板自带快捷键提示）；查全部自定义键位按 **`Cmd+K Cmd+S`** 并输入 **`@source:user`**。
+
+### 8.1 核心规律与全局导航（双平台对齐）
+
+> **键位原则**：OS 通用键走 `Cmd`（Windows 为 `Ctrl`）；**窗口导航、列表选择、Vim 翻页与光标微调双平台统一走 `Ctrl`**，释放 macOS 的 `Cmd+F/H/J/K/L/B` 与 `Cmd+←/→`。
+
+| 快捷键 | 上下文 | 作用 |
+| --- | --- | --- |
+| `Ctrl+H/J/K/L` | 全局 / QuickOpen / 补全 | 切窗格焦点；在 QuickOpen 与代码建议弹窗中 `Ctrl+K/J` 上/下选 |
+| `Ctrl+F` / `Ctrl+B` | Vim Insert / Normal | Insert 下右/左移一格；Normal 下向下/向上翻页 |
+| `Ctrl+A/E/D/U` | Vim Insert | 移到行首 / 行尾 / 下移 / 上移 |
+| `Ctrl+W` / `Ctrl+Shift+W` | 编辑器 | Smart Select 扩大 / 缩小语义选区 |
+| `Ctrl+Q` | 编辑器 | 显示悬浮文档（Normal 下也可用 `K`） |
+| `Shift Shift` / `Cmd+E` | 全局 | 快速打开文件 / 最近打开文件 |
+| `Cmd+Shift+A` / `Cmd+Alt+S` | 全局 | 命令面板 / 打开设置（`Cmd+Alt+\` 切换 Profile） |
+| `Cmd+F` / `Cmd+R` / `Cmd+Shift+R` | 全局 | 文件内查找 / 文件内替换 / 全局替换 |
+| `Alt+←` / `Alt+→` | 编辑器 / 终端 | 切换上/下一个标签页（终端聚焦时切上/下一个终端） |
+| `Shift+Esc` | 侧边栏 / Panel / 辅助栏 | 关闭当前聚焦的侧边面板 |
+| `Cmd+Alt+L` | 编辑器 / Notebook | 格式化文档或选区（保存也会自动格式化） |
+| `Cmd+Y` / `Cmd+Shift+J` | 编辑器 | 删除当前行 / 合并行 |
+| `Shift+Alt+↑/↓` | 编辑器 | 上/下移动整行（Notebook 中 `Shift+Alt+↓` 向下复制 Cell） |
+| `Cmd+Alt+Enter` / `Cmd+Shift+Enter` | 编辑器 | 上方 / 下方插入空行 |
+| `Alt+Enter` / `Shift+F6` | 编辑器 | Quick Fix 快速修复 / 重命名符号（资源管理器中重命名文件） |
+| `Cmd+Shift+Alt+T` / `Cmd+Alt+O` | 编辑器 | 重构菜单 / 整理 Imports |
+| `F2` / `Shift+F2` | 编辑器 | 跳到下/上一个报错并立即显示悬浮窗 |
+| `Cmd+Shift+U` / `Cmd+Shift+I` | 编辑器 | 选中文本转全大写 / 全小写 |
+| `Alt+I` / `Alt+Y` | 编辑器 | 选中文本转 `camelCase` / `snake_case` |
+| `Alt+F12` / `Shift+Enter` | 终端 | 开关终端 / 在终端发送换行（适配 AI CLI 多行输入） |
+
+**资源管理器 Vim 风格操作**（聚焦文件树时）：`j`/`k` 上下、`a`/`Shift+A` 新建文件/文件夹、`r` 重命名、`d` 删除、`y`/`x`/`p` 复制/剪切/粘贴、`Enter`/`F4` 打开、`Esc` 返回编辑器。
+
+### 8.2 VSCodeVim `<Space>` 命名空间地图
+
+> 通用编辑键（`jk/jj`、`H/L`、`<Space>+y/p/d`、`p` 黑洞替换等）与第 4 节 `~/.vimrc` 完全一致。  
+> **两处核心差异**：① VSCode 中 Normal/Disabled 下按 **`Esc`** 会触发 `toggleVim`（退回 Normal 请用 `jk`/`jj`）；② **`zz`** 绑为切换代码折叠，且 `<Space><Space>` 留给 EasyMotion（清搜索高亮输 `:noh`）。
+
+| 命名空间 | 快捷键 | 作用 |
+| --- | --- | --- |
+| **分屏 `[s]`** | `<Space>sv` / `<Space>sh` | 向右竖分屏 / 向下横分屏（`<Space>+h/j/k/l` 微调视图宽高） |
+| **查找 `[f]`** | `<Space>ff` / `<Space>fg` | 当前文件查找 / 全局搜索（`<Space>r` 全局确认替换光标词） |
+| **书签/调试 `[b]`** | `<Space>bb` / `<Space>bd` | 切换已打开编辑器 / 启动调试 |
+| | `<Space>bm` / `<Space>bl` / `<Space>ba` | 切换书签 / 当前文件书签 / 全部文件书签 |
+| **Git & Goto `[g]`** | `<Space>gs` / `gc` / `gp` / `gt` | 打开 SCM / 提交暂存 / Push / Pull（`<Space>ge` 下一报错并悬停） |
+| | `gd` / `gr` / `gi` / `gt` / `gT` | 定义 / 引用 / 实现 / 下一个标签 / 上一个标签（无需 `<Space>`） |
+| **代码 `[c]`** | `<Space>cr` / `<Space>ca` / `<Space>cc` | 重命名 / Quick Fix / 打开 Chat 面板 |
+| **打开 `[o]`** | `<Space>of` / `<Space>or` | Quick Open / 打开最近项目 |
+| **视图 `[z]`** | `<Space>zz` / `<Space>zs` / `<Space>ze` | Zen 模式 / 开关侧边栏 / 在文件树中定位当前文件 |
+| | `<Space>zt` / `zr` / `zp` / `zw` | 聚焦 Todo Tree / Remote / Project Manager / Working Sets |
+| **单键高频** | `<Space>w` / `<Space>/` / `<Space>=` | 强制保存 / **跳过格式化保存** / 格式化文档（`<Space>q` 退出、`<Space>t` 终端） |
+
+### 8.3 VSCodeVim 内置三剑客（EasyMotion / Surround / Sneak）
+
+| 插件 | 常用按键 | 作用与示例 |
+| --- | --- | --- |
+| **EasyMotion** | `f <单字>` | 全屏单字符快速跳转（按提示字母直达，已简化映射） |
+| | `F <多字><Enter>` | 全屏多字符搜索跳转 |
+| | `\` | 全屏所有词首跳转（一眼直达屏幕任意位置） |
+| **Surround** | `cs<旧><新>` | 修改包裹符号：如 `cs"'`（双引号改单引号）、`cs)]`（括号改方括号）、`cst<div>`（改标签） |
+| | `ds<符号>` | 删除包裹符号：如 `ds"`、`ds)`、`dst`（删 HTML/Vue 标签） |
+| | `ys<动作><符号>` | 添加包裹符号：如 `ysiw"`（给当前词加引号）、`yss)`（整行套括号）、Visual 选中后按 `S"` |
+| **Sneak** | `s<2字符>` / `S<2字符>` | 向后 / 向前双字符精准跳转（`;` / `,` 重复下一个 / 上一个） |
+
+### 8.4 核心插件场景速查
+
+| 插件 | 触发方式 | 典型场景 |
+| --- | --- | --- |
+| **Bookmarks** | `F11`（切书签）、`Cmd+Alt+J/K`（下/上跳）、`Shift+Alt+J/K/L`（扩/缩选区） | 跨大文件/多文件读源码打点回跳 |
+| **Project Manager** | `Cmd+Shift+M` / `<Space>zp` / `Cmd+Alt+P` | 快速切换 `~/workspace` 下的 Git 项目 |
+| **Working Sets** | `<Space>zw`（面板管理） | 按功能任务保存/恢复一组打开的标签页 |
+| **Todo Tree** | `<Space>zt` | 侧边栏汇总与 8 色高亮 `BUG/FIXME/TODO/NOTE/INFO/TAG/HACK/XXX` |
+| **Better Align** | `Alt+A`（或搜 `Align`） | 选中多行按 `=` / `:` / `,` 一键垂直对齐 |
+| **驼峰翻译** | 选中文本按 `Shift+Alt+U` | 中文变量名一键转 `camelCase` / `snake_case` 等格式 |
+| **Quicktype** | 复制 JSON 后按 `Cmd+Shift+Alt+V`（仅类型）或 `Cmd+Shift+V`（含序列化） | JSON 直接粘贴生成 TS / Rust / Python 类型定义 |
+| **JSON Tools** | `Alt+M`（Minify） | 一键压缩 JSON（格式化直接用 `Cmd+Alt+L`） |
+| **Regexp Explain** | `Cmd+F10`（或搜 `RegExp Explain`） | 可视化拆解、调试复杂正则表达式 |
+| **Office Viewer** | 直接打开 `.xlsx`/`.docx`/`.csv`/`.pdf`/`.zip`；MD 按 `Ctrl+Cmd+E` 切所见即所得 | 编辑器内临时预览办公文档、表格与压缩包 |
+| **Live Server** | `Cmd+L Cmd+O` 启动 / `Cmd+L Cmd+C` 停止 | 静态 HTML 页面一键热重载预览 |
+| **Ruff / Even Better TOML** | 保存 `.py` / `.toml` 自动格式化；`Cmd+S` / `<Space>w` 自动修 Lint & 排 Import | Python / TOML 一体化格式化；TOML 支持搜 `Copy as JSON` / `Paste as TOML` |
+
+### 8.5 最推荐先记住的 10 个与口诀
+
+1. `Ctrl+H/J/K/L`：切窗格 + QuickOpen / 补全列表上下选
+2. `Cmd+Shift+A`：命令面板（低频功能不背键，直接搜名字）
+3. `f <字>` / `\`：EasyMotion 全屏秒跳
+4. `cs"'` / `ds"` / `ysiw"`：Surround 改/删/加包裹符号
+5. `<Space>+y/p/d`：系统剪贴板读写与黑洞删除
+6. `<Space>w` / `<Space>/`：保存 / 跳过格式化保存
+7. `gd` / `gr` / `F2`：看定义 / 看引用 / 跳下个报错并悬停
+8. `Alt+Enter` / `Shift+F6`：Quick Fix / 重命名
+9. `F11` / `Cmd+Alt+J/K`：打书签与书签间跳转
+10. `Cmd+K Cmd+S` 输 `@source:user`：随时自查全部自定义快捷键
+
+> **4 句记忆口诀**：**导航列表走 `Ctrl`**（`H/J/K/L/F/B/W`），**系统编辑走 `Cmd`**（`F/R/Alt+L/Shift+A`），**跳转包裹靠 Vim**（`f/\`、`cs/ds/ys`、`gd/gr`），**功能面板按 `<Space>`**（`s`分屏/`b`书签/`g`Git/`c`代码/`z`视图）。

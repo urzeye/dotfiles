@@ -115,7 +115,7 @@ execute 'nnoremap <silent> <Leader>P "' . s:clip . 'P'
 execute 'xnoremap <silent> <Leader>p "_d"' . s:clip . 'P'
 nnoremap <silent> <Leader>d "_d
 xnoremap <silent> <Leader>d "_d
-xnoremap <silent> p pgvy
+xnoremap <silent> p "_dP
 
 " 选词 / 全选并返回原位置 / 快速确认替换当前词。
 nnoremap <Leader>v viw
