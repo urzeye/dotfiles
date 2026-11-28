@@ -260,7 +260,7 @@ wxe() {
   watchexec -r -e "$exts" -- "$@"
 }
 
-# dh = dotfiles help: view full cheatsheet, a section (`dh vim`), or search (`dh 分支`).
+# dh = dotfiles help: view full cheatsheet, a section (`dh vim`, `dh surround`), or search (`dh 书签`).
 dh() {
   local doc="$HOME/.config/zsh/cheatsheet.md"
   local query="$*"
@@ -290,11 +290,118 @@ dh() {
   if [ -z "$query" ]; then
     _dh_render 1 "$doc"
   else
+    # 1) Match H2 section (`## `), e.g. `dh vscode`, `dh vim`
     section="$(awk -v q="$query" '
       BEGIN { lq = tolower(q); show = 0 }
       /^## / { show = (index(tolower($0), lq) > 0) }
       show { print }
     ' "$doc")"
+
+    # 2) Match H3 subsection (`### `), e.g. `dh surround`, `dh 分屏`
+    if [ -z "$section" ]; then
+      section="$(awk -v q="$query" '
+        BEGIN { lq = tolower(q); show = 0; h2 = ""; h2_out = 0 }
+        /^## / { show = 0; h2 = $0; h2_out = 0; next }
+        /^---$/ { show = 0; next }
+        /^### / {
+          show = (index(tolower($0), lq) > 0)
+          if (show) {
+            if (h2 != "" && !h2_out) { print h2 "\n"; h2_out = 1 }
+          }
+        }
+        show { print }
+      ' "$doc")"
+    fi
+
+    # 3) Full-text keyword search while keeping headings, table headers & code fences valid for glow
+    if [ -z "$section" ]; then
+      section="$(awk -v q="$query" '
+        function emit_headings() {
+          if (h2 != "" && !h2_out) {
+            if (printed) print ""
+            print h2
+            h2_out = 1; printed = 1
+          }
+          if (h3 != "" && !h3_out) {
+            print ""
+            print h3
+            h3_out = 1; printed = 1
+          }
+        }
+        function close_code() {
+          if (code_out) { print "```"; code_out = 0 }
+        }
+        BEGIN {
+          lq = tolower(q)
+          h2 = ""; h3 = ""; h2_out = 0; h3_out = 0
+          in_table = 0; tbl_hdr = ""; tbl_sep = ""; tbl_out = 0
+          in_code = 0; code_open = ""; code_out = 0
+          printed = 0
+        }
+        /^```/ {
+          if (!in_code) {
+            in_code = 1; code_open = $0; code_out = 0
+            in_table = 0; tbl_hdr = ""; tbl_sep = ""; tbl_out = 0
+          } else {
+            close_code(); in_code = 0; code_open = ""
+          }
+          next
+        }
+        in_code {
+          if (index(tolower($0), lq) > 0) {
+            emit_headings()
+            if (!code_out) { print ""; print code_open; code_out = 1 }
+            print $0
+          }
+          next
+        }
+        /^## / {
+          h2 = $0; h3 = ""; h2_out = 0; h3_out = 0
+          in_table = 0; tbl_hdr = ""; tbl_sep = ""; tbl_out = 0
+          next
+        }
+        h2 == "" { next }
+        /^### / {
+          h3 = $0; h3_out = 0
+          in_table = 0; tbl_hdr = ""; tbl_sep = ""; tbl_out = 0
+          next
+        }
+        /^---$/ || /^[[:space:]]*$/ {
+          in_table = 0; tbl_hdr = ""; tbl_sep = ""; tbl_out = 0
+          next
+        }
+        /^\|/ {
+          if (!in_table && tbl_hdr == "") {
+            tbl_hdr = $0
+            next
+          }
+          if (!in_table && $0 ~ /^\|[[:space:]:|-]+\|$/ && index($0, "-") > 0) {
+            tbl_sep = $0; in_table = 1; tbl_out = 0
+            next
+          }
+          if (in_table && index(tolower($0), lq) > 0) {
+            emit_headings()
+            if (!tbl_out) {
+              print ""
+              print tbl_hdr
+              print tbl_sep
+              tbl_out = 1
+            }
+            print $0
+          }
+          next
+        }
+        {
+          in_table = 0; tbl_hdr = ""; tbl_sep = ""; tbl_out = 0
+          if (index(tolower($0), lq) > 0) {
+            emit_headings()
+            print ""
+            print $0
+          }
+        }
+        END { close_code() }
+      ' "$doc")"
+    fi
 
     if [ -n "$section" ]; then
       lines="$(printf '%s\n' "$section" | wc -l)"
@@ -304,11 +411,9 @@ dh() {
         printf '%s\n' "$section" | _dh_render 0 -
       fi
     else
-      if command -v rg >/dev/null 2>&1; then
-        rg --smart-case --color=always -C 1 -- "$query" "$doc" || echo "未找到匹配：$query"
-      else
-        grep -in -C 1 -- "$query" "$doc" || echo "未找到匹配：$query"
-      fi
+      echo "未找到匹配：$query"
+      unfunction _dh_render 2>/dev/null || true
+      return 1
     fi
   fi
 
