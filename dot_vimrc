@@ -23,8 +23,9 @@ set cursorline
 set signcolumn=yes
 set display=lastline
 set linebreak
-set list
-set listchars=tab:>-,trail:.,extends:>,precedes:<,nbsp:+
+" 默认关闭不可见字符显示，排查 Tab / 行尾空格时可用 :set list! 按需切换。
+set nolist
+set listchars=tab:│\ ,trail:·,extends:>,precedes:<,nbsp:+
 
 " 模式感知光标（与 VSCodeVim 对齐：Insert 细竖线，Normal / Replace 方块）。
 if !has('gui_running')
@@ -151,6 +152,8 @@ endif
 highlight Normal ctermfg=White ctermbg=NONE guifg=#d0d0d0 guibg=NONE
 highlight CursorLine term=NONE cterm=NONE ctermbg=Black guibg=#303030
 highlight LineNr term=NONE cterm=NONE ctermfg=DarkGray ctermbg=NONE guifg=#808080 guibg=NONE
+highlight SpecialKey term=NONE cterm=NONE ctermfg=DarkGray ctermbg=NONE gui=NONE guifg=#808080 guibg=NONE
+highlight NonText term=NONE cterm=NONE ctermfg=DarkGray ctermbg=NONE gui=NONE guifg=#808080 guibg=NONE
 highlight CursorLineNr cterm=bold ctermfg=Yellow ctermbg=Black gui=bold guifg=#ffcc66 guibg=#303030
 highlight Visual ctermfg=White ctermbg=Blue guifg=#ffffff guibg=#3a5f87
 highlight Search ctermfg=Black ctermbg=Yellow guifg=#111111 guibg=#ffd75f
