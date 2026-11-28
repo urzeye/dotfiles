@@ -1,188 +1,179 @@
 # dotfiles
 
-个人 dotfiles，使用 `chezmoi` 管理文件，使用 `mise` 管理运行时、CLI 工具和 setup 任务。
+个人跨平台（macOS / Linux）开发环境配置仓库。
+
+| 工具 | 职责 | 入口 |
+| --- | --- | --- |
+| **chezmoi** | 配置文件分发、模板渲染与跨平台隔离 | 仓库根目录 |
+| **mise** | 语言运行时、CLI 工具、环境变量与安装任务 | [`~/.config/mise/config.toml`](private_dot_config/mise/config.toml) |
+| **Homebrew** | macOS 桌面应用、字体与 zsh 插件 | [`~/.Brewfile`](dot_Brewfile) |
+| **Zsh + Starship + Ghostty** | 终端体验、共享别名与快捷键 | [`~/.zshrc`](private_dot_zshrc)、[`~/.config/zsh/`](private_dot_config/zsh/) |
+
+---
 
 ## 全新安装
 
-macOS:
+### macOS
+
+一键安装 Homebrew、`chezmoi`、`mise`，应用配置并执行完整环境初始化（含 Java、Rust 与 AI CLI）：
 
 ```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/urzeye/dotfiles/main/bootstrap/macos.sh)
 exec zsh
 ```
 
-如果首次运行弹出 Command Line Tools 安装器，装完后再执行一次同一条命令。
+> 首次运行如弹出 Xcode Command Line Tools 安装窗口，装完后重新执行同一条命令即可。
 
-Linux:
+### Linux（Debian / Ubuntu / Fedora）
+
+一键安装基础系统包、`chezmoi`、`mise`，切换默认 shell 为 `zsh` 并执行基础环境初始化（默认跳过 Java、Rust 和 AI CLI）：
 
 ```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/urzeye/dotfiles/main/bootstrap/linux.sh)
 exec zsh
 ```
 
-Linux 支持 Debian / Ubuntu / Fedora。基础 setup 不安装 Java、Rust 和 AI CLI，需要时单独补：
+### 离线 / 本地目录初始化
 
 ```bash
-mise run setup:java
-mise run setup:rust
-mise run setup:ai
+# 从本地 git 仓库初始化
+chezmoi init --apply --guess-repo-url=false /path/to/dotfiles
+
+# 从解压目录初始化
+mkdir -p ~/.local/share/chezmoi
+rsync -a /path/to/unzipped-dotfiles/ ~/.local/share/chezmoi/
+chezmoi init --apply
 ```
 
-## 同步更新
+> 注：离线初始化仅部署配置文件；运行 `mise run setup` 安装工具链仍需网络。
 
-拉取远端并应用到本机：
+---
+
+## 日常维护
+
+### 同步远端更新
 
 ```bash
 chezmoi update
-cd ~/.config/mise
-mise run -o keep-order setup
-exec $SHELL -l
+mise run -o keep-order setup       # 同步基础环境与 dotfiles
+mise run -o keep-order setup:full  # 同步完整环境（含 Java / Rust / AI CLI）
+exec zsh
 ```
 
-macOS 如果要同步完整开发环境：
+> 在已加载本仓库 zsh 配置的终端里，可用 `mr setup` / `mr setup:full` 替代 `mise run -o keep-order ...`。
+
+### 升级工具版本
+
+CLI 工具统一使用 `latest`，运行时按主/次版本（或 LTS）跟踪，随时可一键升级：
 
 ```bash
-chezmoi update
-cd ~/.config/mise
-mise run -o keep-order setup:full
-exec $SHELL -l
+mise upgrade
 ```
 
-只应用本机 source state，不拉远端：
-
-```bash
-chezmoi apply
-exec $SHELL -l
-```
-
-## 修改配置
-
-常用编辑流程：
+### 修改并提交配置
 
 ```bash
 chezmoi edit ~/.config/mise/config.toml
 chezmoi diff
 chezmoi apply
+
+# 提交更改到 git 仓库
 chezmoi cd
 git status
-git add .
-git commit -m "chore: update dotfiles"
-git push
+git add -A && git commit -m "chore: update dotfiles" && git push
 ```
 
-添加新文件：
+- 仅应用本地配置（不拉远端）：`chezmoi apply`
+- 强制以仓库版本覆盖本机修改：`chezmoi apply --force`
+- 添加新文件纳入管理：`chezmoi add ~/.some/file`
+
+---
+
+## Mise 任务
+
+所有 setup 流程精简为 3 个扁平任务，不再拆分碎片子任务：
+
+| 任务 | 说明 |
+| --- | --- |
+| `mise run setup` | 同步基础 CLI 工具、macOS Brewfile、应用 dotfiles、初始化 `~/.ssh/config.local`、设置 `gh` 编辑器并校验 Ghostty 配置 |
+| `mise run setup:ai` | 安装 / 更新 AI CLI 工具链（Codex、OpenSpec、Claude Code、Antigravity CLI `agy`） |
+| `mise run setup:full` | `setup` + 将 Java / Maven / Rust / tokei 写入本机 `~/.config/mise/config.local.toml` 并安装 + `setup:ai` |
+
+Linux 或轻量环境如需单独补装可选语言，写入本机 `config.local.toml`（不污染受管的 `config.toml`）即可：
 
 ```bash
-chezmoi add ~/.some/file
-chezmoi cd
-git status
-```
-
-强制覆盖目标文件并应用当前仓库配置：
-
-```bash
-cd ~/.config/mise
-mise run setup:config:force
-```
-
-## Setup 任务
-
-入口任务：
-
-```bash
-mise run setup       # 基础环境、应用、GitHub CLI、chezmoi、SSH、shell 校验
-mise run setup:full  # setup + Java + Rust + AI CLI
-```
-
-按需任务：
-
-```bash
-mise run setup:java
-mise run setup:rust
+mise use --path ~/.config/mise/config.local.toml java@oracle-graalvm-25 maven@latest
+mise use --path ~/.config/mise/config.local.toml rust@latest tokei@latest
 mise run setup:ai
-mise run setup:ssh
 ```
 
-常用检查：
+### AI CLI 工具链（`setup:ai`）
 
-```bash
-mise ls --current
-chezmoi managed
-lazyssh --version
-```
+| 工具 | 安装方式 | 命令 |
+| --- | --- | --- |
+| OpenAI Codex | `pnpm add -g @openai/codex` | `codex` |
+| OpenSpec | `pnpm add -g @fission-ai/openspec@latest` | `openspec` |
+| Claude Code | `curl -fsSL https://claude.ai/install.sh \| bash` | `claude` |
+| Antigravity CLI | `curl -fsSL https://antigravity.google/cli/install.sh \| bash` | `agy` |
 
-macOS 可额外检查：
+> 提示：首次安装 `agy` 时安装脚本可能会往 `~/.zshrc` 末尾追加一行 `PATH` 导出；本仓库的 `~/.zshrc` 已内置 `~/.local/bin`，事后运行一次 `chezmoi apply` 即可保持干净。若批量安装 mise 工具触发 GitHub API 匿名限流，可先 `gh auth login` 或导出 `GITHUB_TOKEN` 再重试。
 
-```bash
-ghostty +validate-config
-brew bundle check --file="$HOME/.Brewfile" --no-upgrade
-```
+---
 
-## SSH
+## 常用工作流与速查
 
-SSH 配置分工：
+### Shell 别名与函数（`~/.config/zsh/common.zsh`）
 
-- `~/.ssh/config`：chezmoi 管理的入口文件
-- `~/.ssh/config.d/00-defaults.conf`：跨机器默认项
-- `~/.ssh/config.local`：本机私有主机配置，不进仓库，由你或 `lazyssh` 修改
+| 命令 | 作用 |
+| --- | --- |
+| `ls` / `ll` / `la` / `lt` | `eza`（带图标、Git 状态、树形视图） |
+| `cat` / `grep` / `find` | `bat` / `rg --smart-case` / `fd` |
+| `lg` / `lssh` | `lazygit` / `lazyssh`（自动绑定 `~/.ssh/config.local`） |
+| `m` / `mr` / `v` / `mw` | `mise` / 顺序输出 `mise run` / `mise ls --current` / `mise watch` |
+| `fe [query]` / `fcd [query]` | `fd + fzf` 模糊打开文件 / 跳转目录 |
+| `fco` / `fgh` / `fkill` | `fzf` 切换 Git 分支 / 浏览提交 diff / 终止进程 |
+| `gbc [base]` | 清理已合并（含 GitHub squash-merge PR）的本地分支 |
+| `wx <cmd>` / `wxe <exts> <cmd>` | `watchexec` 文件变更自动重跑命令 |
+| `Ctrl-R` / `Ctrl-G`（或 `Alt-R`） | `fzf` 历史搜索 / `atuin` 全屏历史搜索 |
 
-初始化本机 SSH 工作流：
+### 本机私有覆盖（`*.local` 分层）
 
-```bash
-mise run setup:ssh
-lazyssh
-```
+- **Mise**：`~/.config/mise/config.toml`（受管）只维护通用基础工具；本机可选工具链（如 Java / Rust）或单机版本覆写写入 `~/.config/mise/config.local.toml`（`mise` 原生自动加载，不入库）。
+- **SSH**：`~/.ssh/config`（受管）按顺序引入 `~/.orbstack/ssh/config`、`~/.ssh/config.d/*.conf`（跨机默认项）与 `~/.ssh/config.local`（不入库）。直接运行 `lssh` / `lazyssh` 即可管理个人主机，文件缺失时会自动初始化。
+- **Git**：`~/.gitconfig`（受管）末尾自动引入 `~/.gitconfig.local`（不入库）。如需按机器覆写邮箱、签名密钥或 `gh` credential helper，直接写入 `~/.gitconfig.local`，不会污染受管配置。
 
-生成默认密钥：
+生成默认 SSH 密钥：
 
 ```bash
 mkdir -p ~/.ssh && chmod 700 ~/.ssh
 ssh-keygen -t ed25519 -a 64 -f ~/.ssh/id_ed25519 -C "$(whoami)@$(hostname)-$(date +%F)"
 ```
 
-## 离线安装
+### Ghostty 常用快捷键（macOS）
 
-本地 git 仓库：
+| 快捷键 | 操作 |
+| --- | --- |
+| `Cmd+D` / `Cmd+Shift+D` | 向右 / 向下分屏 |
+| `Cmd+Option+方向键` | 在分屏间切换焦点 |
+| `Cmd+Enter` / `Cmd+Shift+E` | 缩放当前分屏 / 均分所有分屏 |
+| `Cmd+Shift+左右方向键` | 切换标签页 |
+| `Cmd+Shift+R` / `Cmd+Shift+O` | 重载配置 / 打开配置文件 |
 
-```bash
-chezmoi init --apply --guess-repo-url=false /path/to/dotfiles
-```
+---
 
-解压后的普通目录：
+## 受管文件与目录
 
-```bash
-mkdir -p ~/.local/share/chezmoi
-rsync -a /path/to/unzipped-dotfiles/ ~/.local/share/chezmoi/
-chezmoi init
-chezmoi apply
-```
+| 目标路径 | 平台 | 说明 |
+| --- | --- | --- |
+| `~/.zshrc`、`~/.config/zsh/**` | 通用 | PATH 引导、`mise activate`、共享与平台分层 zsh 配置 |
+| `~/.config/mise/config.toml` | 通用 | 运行时、CLI 工具、国内镜像源与 setup 任务 |
+| `~/.config/starship.toml` | 通用 | Starship 终端提示符配置 |
+| `~/.gitconfig` | 通用 | Git 默认配置与 `delta` diff 高亮 |
+| `~/.vimrc` | 通用 | 轻量跨终端 16 色 Vim 配置 |
+| `~/.ssh/config`、`~/.ssh/config.d/00-defaults.conf`、`~/.ssh/config.local.example` | 通用 | SSH 分层配置骨架 |
+| `~/.Brewfile` | macOS | Homebrew CLI、桌面应用与字体声明 |
+| `~/.config/ghostty/config`、`~/.local/bin/ghostty` | macOS | Ghostty 配置与 CLI 启动器封装 |
+| `~/Library/Application Support/lazygit/config.yml` | macOS | Lazygit 配置（由公共模板渲染） |
+| `~/.config/lazygit/config.yml` | Linux | Lazygit 配置（由公共模板渲染） |
 
-完整 setup 仍需要网络安装系统包、mise 工具和 pnpm/uv 工具。
-
-## 受管文件
-
-- `~/.gitconfig`
-- `~/.vimrc`
-- `~/.zshrc`
-- `~/.ssh/config`
-- `~/.ssh/config.d/00-defaults.conf`
-- `~/.ssh/config.local.example`
-- `~/.config/mise/config.toml`
-- `~/.config/starship.toml`
-- `~/.config/zsh/**`
-- macOS: `~/.Brewfile`
-- macOS: `~/.config/ghostty/config`
-- macOS: `~/Library/Application Support/lazygit/config.yml`
-- Linux: `~/.config/lazygit/config.yml`
-
-本机持久文件，不受 `chezmoi` 管理：
-
-- `~/.ssh/config.local`
-- `~/Library/Preferences/pnpm/rc`
-
-## 入口文件
-
-- `~/.config/mise/config.toml`：工具版本、环境变量、setup 任务
-- `~/.zshrc`：PATH 引导、`mise activate`、zsh 配置入口
-- `~/.config/zsh/shell.zsh`：加载 common + platform 配置
-- `~/.config/zsh/common.zsh`：共享 alias/function
+**刻意不受 `chezmoi` 管理的本机文件**：`~/.config/mise/config.local.toml`、`~/.ssh/config.local`、`~/.gitconfig.local`、`~/Library/Preferences/pnpm/rc`。
