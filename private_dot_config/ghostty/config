@@ -1,4 +1,4 @@
-# 仅保留覆盖 Ghostty 默认值的配置；完整快捷键见同目录 keybinds.md（终端执行 `gkeys` 查看）。
+# 仅保留覆盖 Ghostty 默认值的配置；完整快捷键见 `dh ghostty` 或 `gkeys`。
 
 # --- 字体与外观 ---
 font-family = "JetBrainsMono Nerd Font"

@@ -204,9 +204,9 @@ wxe() {
 # dh = dotfiles help: view full cheatsheet, a section (`dh vim`), or search (`dh 分支`).
 dh() {
   local doc="$HOME/.config/zsh/cheatsheet.md"
-  local ghostty_doc="$HOME/.config/ghostty/keybinds.md"
   local query="$*"
   local section
+  local lines
   local width="${COLUMNS:-100}"
   (( width > 120 )) && width=120
 
@@ -230,8 +230,6 @@ dh() {
 
   if [ -z "$query" ]; then
     _dh_render 1 "$doc"
-  elif [[ "${query:l}" == "ghostty" ]] && [ -f "$ghostty_doc" ]; then
-    _dh_render 1 "$ghostty_doc"
   else
     section="$(awk -v q="$query" '
       BEGIN { lq = tolower(q); show = 0 }
@@ -240,14 +238,17 @@ dh() {
     ' "$doc")"
 
     if [ -n "$section" ]; then
-      printf '%s\n' "$section" | _dh_render 0 -
-    else
-      local -a targets=("$doc")
-      [ -f "$ghostty_doc" ] && targets+=("$ghostty_doc")
-      if command -v rg >/dev/null 2>&1; then
-        rg --smart-case --color=always -C 1 -- "$query" "${targets[@]}" || echo "未找到匹配：$query"
+      lines="$(printf '%s\n' "$section" | wc -l)"
+      if (( lines > 35 )); then
+        printf '%s\n' "$section" | _dh_render 1 -
       else
-        grep -in -C 1 -- "$query" "${targets[@]}" || echo "未找到匹配：$query"
+        printf '%s\n' "$section" | _dh_render 0 -
+      fi
+    else
+      if command -v rg >/dev/null 2>&1; then
+        rg --smart-case --color=always -C 1 -- "$query" "$doc" || echo "未找到匹配：$query"
+      else
+        grep -in -C 1 -- "$query" "$doc" || echo "未找到匹配：$query"
       fi
     fi
   fi

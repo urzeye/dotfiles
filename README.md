@@ -156,7 +156,7 @@ ssh-keygen -t ed25519 -a 64 -f ~/.ssh/id_ed25519 -C "$(whoami)@$(hostname)-$(dat
 
 ### Ghostty 常用快捷键（macOS）
 
-完整快捷键速查见 [keybinds.md](private_dot_config/ghostty/keybinds.md)，终端内可直接执行 `gkeys`（或 `gkeys <关键词>`）随时查阅。
+完整快捷键与场景指南见 [cheatsheet.md](private_dot_config/zsh/cheatsheet.md#5-ghostty-终端快捷键与用法macos)，终端内可直接执行 `dh ghostty` 或 `gkeys` 随时查阅。
 
 | 快捷键 | 操作 |
 | --- | --- |
@@ -180,7 +180,7 @@ ssh-keygen -t ed25519 -a 64 -f ~/.ssh/id_ed25519 -C "$(whoami)@$(hostname)-$(dat
 | `~/.vimrc` | 通用 | 轻量跨终端 16 色 Vim 配置 |
 | `~/.ssh/config`、`~/.ssh/config.d/00-defaults.conf`、`~/.ssh/config.local.example` | 通用 | SSH 分层配置骨架 |
 | `~/.Brewfile` | macOS | Homebrew CLI、桌面应用与字体声明 |
-| `~/.config/ghostty/{config,keybinds.md}`、`~/.local/bin/ghostty` | macOS | Ghostty 配置、快捷键速查文档（`gkeys`）与 CLI 启动器封装 |
+| `~/.config/ghostty/config`、`~/.local/bin/ghostty` | macOS | Ghostty 配置与 CLI 启动器封装 |
 | `~/.config/karabiner/karabiner.json` | macOS | Karabiner-Elements 外接键盘改键配置 |
 | `~/Library/Application Support/lazygit/config.yml` | macOS | Lazygit 配置（由公共模板渲染） |
 | `~/.config/lazygit/config.yml` | Linux | Lazygit 配置（由公共模板渲染） |
