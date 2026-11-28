@@ -1,360 +1,153 @@
 [tools]
-# --- 核心工具 ---
-go = "1.26.1"
-node = "22"
-python = "3.14.3"
+# --- 语言运行时 ---
+# 默认仅包含通用基础工具；Java / Rust 等可选重型工具链通过 `setup:full` 或
+# `mise use --path ~/.config/mise/config.local.toml ...` 写入本机覆盖配置，避免污染受管文件。
+go = "1.27"
+node = "lts"
+python = "3.14"
 
-# --- 可选语言工具链 ---
-# 保留在全局配置里，安装完成后会自动被 `mise activate` 接管。
-# Linux 默认不装，通过 setup:java / setup:rust 显式安装。
-java = "oracle-graalvm-25.0.1"
-rust = "latest"
-
-# --- 构建工具 ---
-maven = "latest"
+# --- 包管理与构建 ---
 pnpm = "latest"
-tokei = "latest"
 uv = "latest"
 
-# --- 现代终端增强 ---
-atuin = "18.13.3"
-lazygit = "0.60.0"
-starship = "1.24.2"
-"github:urzeye/lazyssh" = "v2026.6.4"
-
-# --- 搜索与导航 ---
-fd = "10.4.2"
-fzf = "0.70.0"
-zoxide = "latest"
-ripgrep = "15.1.0"
-
-# --- 文本查看 ---
+# --- 终端增强与搜索 ---
+atuin = "latest"
 bat = "latest"
-
-# --- 现代 ls 替代 ---
 eza = "latest"
+fd = "latest"
+fzf = "latest"
+"github:urzeye/lazyssh" = "latest"
+lazygit = "latest"
+ripgrep = "latest"
+starship = "latest"
+zoxide = "latest"
 
-# --- 辅助工具 ---
-jq = "1.8.1"
-shellcheck = "0.11.0"
-actionlint = "1.7.11"
-usage = "latest"
-gh = "2.88.1"
-delta = "0.19.0"
-yq = "4.52.4"
-just = "1.47.1"
+# --- 开发与运维工具 ---
+actionlint = "latest"
 bottom = "latest"
+delta = "latest"
+gh = "latest"
 gping = "latest"
+jq = "latest"
+just = "latest"
+shellcheck = "latest"
+taplo = "latest"
 tlrc = "latest"
+usage = "latest"
 watchexec = "latest"
-taplo = "0.10.0"
-yamllint = "1.38.0"
+yamllint = "latest"
+yq = "latest"
 
 [env]
-# --- 1. Python / pip / uv ---
+# --- 国内镜像加速 ---
 PIP_INDEX_URL = "https://mirrors.aliyun.com/pypi/simple/"
 UV_INDEX_URL = "https://mirrors.aliyun.com/pypi/simple/"
+NPM_CONFIG_REGISTRY = "https://registry.npmmirror.com"
+GOPROXY = "https://goproxy.cn,direct"
 
-# --- 2. Rust / Cargo ---
+# --- Cargo ---
 CARGO_REGISTRIES_CRATES_IO_PROTOCOL = "sparse"
 CARGO_NET_GIT_FETCH_WITH_CLI = "true"
 
-# --- 3. Node.js / npm / pnpm ---
-NPM_CONFIG_REGISTRY = "https://registry.npmmirror.com"
-
-# --- 4. Go ---
-GOPROXY = "https://goproxy.cn,direct"
-
-# --- 5. pnpm ---
-# 使用跨平台目录；同时保留旧的 macOS 路径一段时间，避免现有全局命令失联。
+# --- 全局 CLI 路径 ---
 PNPM_HOME = "{{env.HOME}}/.local/share/pnpm"
-# 自动将 pnpm / uv tool bin 加入 PATH
 _.path = [
 	"{{env.HOME}}/.local/share/pnpm/bin",
-	"{{env.HOME}}/Library/pnpm",
 	"{{env.HOME}}/.local/bin",
 ]
 
-# --- 终端颜色强制开启 ---
+# --- 终端与 Homebrew ---
 COLORTERM = "truecolor"
-
 HOMEBREW_NO_ENV_HINTS = "1"
 HOMEBREW_NO_INSTALL_CLEANUP = "1"
 
-# --- Setup Pipeline ---
+# --- Setup 任务 ---
 [tasks.setup]
-description = "安装基础环境并同步配置"
-depends = ["setup:shell"]
+description = "同步基础环境、工具链与 dotfiles"
 run = """
-echo "📋 Setup 摘要"
-echo "✅ 基础环境已完成；如需让当前终端立即生效，请执行 'source ~/.zshrc'。"
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "🔧 1/4 同步基础 mise 工具链..."
+mise install
+
+# 少量不在 mise 注册表或资产命名不稳定的 CLI 直接由 uv / go 安装
+command -v http >/dev/null 2>&1 || mise x uv -- uv tool install httpie
+command -v git-filter-repo >/dev/null 2>&1 || mise x uv -- uv tool install git-filter-repo
+command -v shfmt >/dev/null 2>&1 || GOBIN="$HOME/.local/bin" mise x go -- go install mvdan.cc/sh/v3/cmd/shfmt@latest
+
+if [ "$(uname -s)" = "Darwin" ] && command -v brew >/dev/null 2>&1; then
+  echo "📦 2/4 同步 Homebrew Brewfile..."
+  BREWFILE="$HOME/.Brewfile"
+  if [ ! -f "$BREWFILE" ] && command -v chezmoi >/dev/null 2>&1; then
+    SOURCE_BREWFILE="$(chezmoi source-path)/dot_Brewfile"
+    [ -f "$SOURCE_BREWFILE" ] && BREWFILE="$SOURCE_BREWFILE"
+  fi
+  [ -f "$BREWFILE" ] && brew bundle install --file="$BREWFILE" --no-upgrade
+else
+  echo "📦 2/4 跳过 Homebrew（非 macOS 环境）。"
+fi
+
+echo "🧩 3/4 应用 chezmoi dotfiles..."
+if command -v chezmoi >/dev/null 2>&1 && [ -d "$(chezmoi source-path)/.git" ]; then
+  chezmoi apply
+else
+  echo "⚠️ 未检测到 chezmoi 仓库，跳过 dotfiles 应用。"
+fi
+
+echo "🔐 4/4 初始化本机 SSH 与工具默认项..."
+mkdir -p "$HOME/.ssh" "$HOME/.ssh/config.d"
+chmod 700 "$HOME/.ssh"
+if [ ! -f "$HOME/.ssh/config.local" ]; then
+  cat > "$HOME/.ssh/config.local" <<'EOF'
+# Managed by you and lazyssh (not tracked by chezmoi).
+# Add personal SSH hosts below, or manage them with `lazyssh`.
+EOF
+  chmod 600 "$HOME/.ssh/config.local"
+fi
+
+if mise which gh >/dev/null 2>&1; then
+  mise x gh -- gh config set editor "${VISUAL:-${EDITOR:-vim}}"
+fi
+
+if [ "$(uname -s)" = "Darwin" ] && command -v ghostty >/dev/null 2>&1; then
+  ghostty +validate-config >/dev/null
+fi
+
+echo "✅ 基础环境已同步；如需当前终端立即生效，请执行 'exec zsh'。"
+"""
+
+[tasks."setup:ai"]
+description = "安装 AI CLI 工具链（Codex / OpenSpec / Claude Code / Antigravity）"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "🤖 安装 AI CLI 工具链..."
+mkdir -p "$PNPM_HOME/bin"
+mise x node pnpm -- pnpm config set --global global-bin-dir "$PNPM_HOME/bin"
+mise x node pnpm -- pnpm add -g @openai/codex @fission-ai/openspec@latest
+curl -fsSL https://claude.ai/install.sh | bash
+curl -fsSL https://antigravity.google/cli/install.sh | bash
+
+echo "✅ AI CLI 工具链已安装；如需当前终端立即生效，请执行 'exec zsh'。"
 """
 
 [tasks."setup:full"]
 description = "安装完整开发环境（基础环境 + Java + Rust + AI）"
 depends = ["setup"]
 run = """
-mise run -o keep-order setup:java
-mise run -o keep-order setup:rust
-mise run -o keep-order --skip-deps setup:ai
+#!/usr/bin/env bash
+set -euo pipefail
 
-echo "📋 Full Setup 摘要"
-echo "✅ 完整环境已完成；如需让当前终端立即生效，请执行 'source ~/.zshrc'。"
-"""
+echo "🚀 安装可选语言工具链（Java / Maven / Rust / tokei）..."
+mise use --path "$HOME/.config/mise/config.local.toml" java@oracle-graalvm-25 maven@latest rust@latest tokei@latest
 
-[tasks."setup:tools"]
-description = "安装基础 mise 工具与 uv tool"
-hide = true
-run = """
-echo "🔧 同步基础 mise 工具链与 uv tool..."
-# 这里显式列基础工具，而不是直接 `mise install`，
-# 否则会把 [tools] 里声明但希望按需安装的 Java / Rust 也一并装上。
-mise install \
-  go \
-  node \
-  python \
-  pnpm \
-  uv \
-  atuin \
-  lazygit \
-  starship \
-  github:urzeye/lazyssh \
-  fd \
-  fzf \
-  zoxide \
-  ripgrep \
-  bat \
-  eza \
-  jq \
-  shellcheck \
-  actionlint \
-  usage \
-  gh \
-  delta \
-  yq \
-  just \
-  bottom \
-  gping \
-  tlrc \
-  watchexec \
-  taplo \
-  yamllint
+mise run setup:ai
 
-ensure_uv_tool() {
-  spec="$1"
-  name="$2"
-
-  if ! uv tool list | grep -q "^${name} "; then
-    uv tool install "$spec"
-  else
-    echo "$name is already installed"
-  fi
-}
-
-# uv tool 只保留在工具注册表里不方便统一管理的少数 CLI。
-ensure_uv_tool httpie httpie
-ensure_uv_tool git-filter-repo==2.47.0 git-filter-repo
-
-# shfmt 用 Go 直接安装，避开上游 GitHub Release 资产命名差异带来的失败。
-GOBIN="$HOME/.local/bin" go install mvdan.cc/sh/v3/cmd/shfmt@v3.13.0
-
-echo "✅ 基础工具链已同步。"
-"""
-
-[tasks."setup:java"]
-description = "安装 Java 与 Maven"
-run = """
-echo "☕️ 同步 Java 与 Maven..."
-mise install java maven
-echo "✅ Java 与 Maven 已同步。"
-"""
-
-[tasks."setup:rust"]
-description = "安装 Rust 与 tokei"
-run = """
-echo "🦀 同步 Rust 与 tokei..."
-mise install rust tokei
-echo "✅ Rust 与 tokei 已同步。"
-"""
-
-[tasks."setup:apps"]
-description = "同步当前平台的系统应用与插件"
-hide = true
-depends = ["setup:tools"]
-run = """
-case "$(uname -s)" in
-  Darwin) mise run setup:apps:darwin ;;
-  Linux) echo "📦 Linux 系统依赖由 bootstrap/linux.sh 负责；setup 中跳过系统包安装。" ;;
-  *) echo "Unsupported OS: $(uname -s)"; exit 1 ;;
-esac
-"""
-
-[tasks."setup:apps:darwin"]
-description = "通过 Brewfile 同步 macOS 应用、字体与插件"
-hide = true
-run = """
-echo "📦 通过 Brewfile 同步 Homebrew 应用、字体与插件..."
-if ! command -v brew >/dev/null 2>&1; then
-  echo "Homebrew is required for setup:apps:darwin"
-  exit 1
-fi
-
-BREWFILE="$HOME/.Brewfile"
-
-# 首次 setup 时 dotfiles 可能还没 apply，允许直接使用 chezmoi 源目录里的 Brewfile。
-if [ ! -f "$BREWFILE" ] && command -v chezmoi >/dev/null 2>&1; then
-  SOURCE_BREWFILE="$(chezmoi source-path)/dot_Brewfile"
-  [ -f "$SOURCE_BREWFILE" ] && BREWFILE="$SOURCE_BREWFILE"
-fi
-
-if [ ! -f "$BREWFILE" ]; then
-  echo "Brewfile not found: $BREWFILE"
-  exit 1
-fi
-
-brew bundle install --file="$BREWFILE" --no-upgrade
-
-echo "✅ Homebrew 应用、字体与插件已同步。"
-"""
-
-[tasks."setup:git"]
-description = "同步 GitHub CLI 默认配置"
-hide = true
-depends = ["setup:apps"]
-run = """
-echo "🔀 同步 GitHub CLI 默认配置..."
-
-# GitHub CLI 只设置非交互选项，避免 setup 被登录流程卡住。
-if command -v gh >/dev/null 2>&1; then
-  gh config set editor "${VISUAL:-${EDITOR:-vim}}"
-fi
-
-echo "✅ gh 配置已同步。"
-"""
-
-[tasks."setup:config"]
-description = "安全应用由 chezmoi 管理的 dotfiles"
-hide = true
-depends = ["setup:git"]
-run = """
-echo "🧩 应用 chezmoi 管理的配置..."
-
-if ! command -v chezmoi >/dev/null 2>&1; then
-  echo "chezmoi is required for setup:config"
-  exit 1
-fi
-
-CHEZMOI_SOURCE_DIR="$(chezmoi source-path)"
-
-# dotfiles 现在以 chezmoi 仓库为准；仓库尚未初始化时仅提示，不阻断工具安装流程。
-if [ ! -d "$CHEZMOI_SOURCE_DIR/.git" ]; then
-  echo "⚠️ 未检测到 chezmoi 仓库，跳过 dotfiles 应用。"
-else
-  chezmoi apply
-  echo "✅ chezmoi 配置已应用。"
-fi
-"""
-
-[tasks."setup:config:force"]
-description = "强制覆盖目标文件并应用 chezmoi dotfiles"
-hide = true
-depends = ["setup:apps"]
-run = """
-echo "🧨 强制应用 chezmoi 管理的配置..."
-
-if ! command -v chezmoi >/dev/null 2>&1; then
-  echo "chezmoi is required for setup:config:force"
-  exit 1
-fi
-
-CHEZMOI_SOURCE_DIR="$(chezmoi source-path)"
-
-if [ ! -d "$CHEZMOI_SOURCE_DIR/.git" ]; then
-  echo "⚠️ 未检测到 chezmoi 仓库，跳过强制应用。"
-else
-  chezmoi apply --force
-  echo "✅ chezmoi 配置已强制应用。"
-fi
-"""
-
-[tasks."setup:ssh"]
-description = "初始化由 lazyssh 管理的本地 SSH 配置"
-hide = true
-depends = ["setup:config"]
-run = """
-echo "🔐 初始化 SSH 工作流..."
-
-mkdir -p "$HOME/.ssh" "$HOME/.ssh/config.d"
-chmod 700 "$HOME/.ssh"
-
-LOCAL_SSH_CONFIG="$HOME/.ssh/config.local"
-
-if [ ! -f "$LOCAL_SSH_CONFIG" ]; then
-  cat > "$LOCAL_SSH_CONFIG" <<'EOF'
-# Managed by you and lazyssh. This file is intentionally not managed by chezmoi.
-# ~/.ssh/config includes this file, plus config.d and OrbStack when present.
-
-# Add your SSH hosts below, or manage them with lazyssh.
-EOF
-  chmod 600 "$LOCAL_SSH_CONFIG"
-  echo "✅ 已创建 ~/.ssh/config.local，可直接用 lazyssh 管理。"
-else
-  chmod 600 "$LOCAL_SSH_CONFIG" 2>/dev/null || true
-  echo "✅ 检测到现有 ~/.ssh/config.local，已保留。"
-fi
-"""
-
-[tasks."setup:ghostty"]
-description = "校验 Ghostty 配置"
-hide = true
-depends = ["setup:ssh"]
-run = """
-case "$(uname -s)" in
-  Darwin)
-    if command -v ghostty >/dev/null 2>&1; then
-      echo "👻 校验 Ghostty 配置..."
-      ghostty +validate-config >/dev/null
-      echo "✅ Ghostty 配置已校验。"
-    else
-      echo "👻 Ghostty 未安装，跳过配置校验。"
-    fi
-    ;;
-  Linux)
-    echo "👻 Linux 环境跳过 Ghostty 校验。"
-    ;;
-  *)
-    echo "Unsupported OS: $(uname -s)"
-    exit 1
-    ;;
-esac
-"""
-
-[tasks."setup:ai"]
-description = "使用 pnpm 全局安装 AI 相关命令行工具链"
-depends = ["setup:tools"]
-run = """
-echo "🤖 同步 AI CLI 工具链..."
-PNPM_GLOBAL_BIN_DIR="$PNPM_HOME/bin"
-mkdir -p "$PNPM_GLOBAL_BIN_DIR"
-pnpm config set --global global-bin-dir "$PNPM_GLOBAL_BIN_DIR"
-pnpm add -g @openai/codex @fission-ai/openspec@latest
-curl -fsSL https://claude.ai/install.sh | bash
-echo "✅ AI 工具链已安装！请运行 'hash -r' 或重启终端。"
-"""
-
-[tasks."setup:shell"]
-description = "校验受管 shell 配置是否就位"
-hide = true
-depends = ["setup:ghostty"]
-run = """
-echo "🐚 校验受管 shell 配置..."
-[ -f "$HOME/.zshrc" ] || { echo "~/.zshrc is missing"; exit 1; }
-[ -f "$HOME/.config/zsh/shell.zsh" ] || { echo "~/.config/zsh/shell.zsh is missing"; exit 1; }
-[ -f "$HOME/.config/zsh/common.zsh" ] || { echo "~/.config/zsh/common.zsh is missing"; exit 1; }
-echo "✅ Shell 配置已就位。"
+echo "✅ 完整开发环境已同步；如需当前终端立即生效，请执行 'exec zsh'。"
 """
 
 [settings]
-experimental = true
 plugin_autoupdate_last_check_duration = "24h"
 trusted_config_paths = ["~/.local/share/chezmoi"]
