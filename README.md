@@ -95,7 +95,7 @@ git add -A && git commit -m "chore: update dotfiles" && git push
 
 | 任务 | 说明 |
 | --- | --- |
-| `mise run setup` | 同步基础 CLI 工具、macOS Brewfile、应用 dotfiles、初始化 `~/.ssh/config.local`、设置 `gh` 编辑器并校验 Ghostty 配置 |
+| `mise run setup` | 同步基础 CLI 工具、macOS Brewfile、应用 dotfiles、初始化 `~/.ssh/config.local`、生成 Zsh 静态补全并校验 Ghostty 配置 |
 | `mise run setup:ai` | 安装 / 更新 AI CLI 工具链（Codex、OpenSpec、Claude Code、Antigravity CLI `agy`） |
 | `mise run setup:full` | `setup` + 将 Java / Maven / Rust / tokei 写入本机 `~/.config/mise/config.local.toml` 并安装 + `setup:ai` |
 
@@ -134,7 +134,9 @@ mise run setup:ai
 | `fco` / `fgh` / `fkill` | `fzf` 切换 Git 分支 / 浏览提交 diff / 终止进程 |
 | `gbc [base]` | 清理已合并（含 GitHub squash-merge PR）的本地分支 |
 | `wx <cmd>` / `wxe <exts> <cmd>` | `watchexec` 文件变更自动重跑命令 |
-| `Ctrl-R` / `Ctrl-G`（或 `Alt-R`） | `fzf` 历史搜索 / `atuin` 全屏历史搜索 |
+| `Ctrl-R` | `atuin` 紧凑历史搜索（再按 `Ctrl-R` 切换目录 / 工作区 / 全局过滤） |
+| `Ctrl-E` / `→`（`左 Option+F`） | 采纳整条 / 逐词行内灰字预测（`zsh-autosuggestions`） |
+| `Tab` / `Ctrl-T` / `Alt-C` | Zsh 彩色方向键菜单补全 / `fzf` 模糊选文件 / `fzf` 模糊跳目录 |
 
 ### 本机私有覆盖（`*.local` 分层）
 
@@ -150,6 +152,8 @@ ssh-keygen -t ed25519 -a 64 -f ~/.ssh/id_ed25519 -C "$(whoami)@$(hostname)-$(dat
 ```
 
 ### Ghostty 常用快捷键（macOS）
+
+完整快捷键速查见 [keybinds.md](private_dot_config/ghostty/keybinds.md)，终端内可直接执行 `gkeys`（或 `gkeys <关键词>`）随时查阅。
 
 | 快捷键 | 操作 |
 | --- | --- |
@@ -167,12 +171,13 @@ ssh-keygen -t ed25519 -a 64 -f ~/.ssh/id_ed25519 -C "$(whoami)@$(hostname)-$(dat
 | --- | --- | --- |
 | `~/.zshrc`、`~/.config/zsh/**` | 通用 | PATH 引导、`mise activate`、共享与平台分层 zsh 配置 |
 | `~/.config/mise/config.toml` | 通用 | 运行时、CLI 工具、国内镜像源与 setup 任务 |
+| `~/.config/atuin/config.toml` | 通用 | Atuin 紧凑模式历史搜索配置 |
 | `~/.config/starship.toml` | 通用 | Starship 终端提示符配置 |
 | `~/.gitconfig` | 通用 | Git 默认配置与 `delta` diff 高亮 |
 | `~/.vimrc` | 通用 | 轻量跨终端 16 色 Vim 配置 |
 | `~/.ssh/config`、`~/.ssh/config.d/00-defaults.conf`、`~/.ssh/config.local.example` | 通用 | SSH 分层配置骨架 |
 | `~/.Brewfile` | macOS | Homebrew CLI、桌面应用与字体声明 |
-| `~/.config/ghostty/config`、`~/.local/bin/ghostty` | macOS | Ghostty 配置与 CLI 启动器封装 |
+| `~/.config/ghostty/{config,keybinds.md}`、`~/.local/bin/ghostty` | macOS | Ghostty 配置、快捷键速查文档（`gkeys`）与 CLI 启动器封装 |
 | `~/Library/Application Support/lazygit/config.yml` | macOS | Lazygit 配置（由公共模板渲染） |
 | `~/.config/lazygit/config.yml` | Linux | Lazygit 配置（由公共模板渲染） |
 

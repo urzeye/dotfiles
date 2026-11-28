@@ -1,0 +1,9 @@
+# Atuin 配置（仅保留覆盖默认值的常用选项）
+style = "compact"
+inline_height = 20
+enter_accept = true
+workspaces = true
+update_check = false
+
+[sync]
+records = true

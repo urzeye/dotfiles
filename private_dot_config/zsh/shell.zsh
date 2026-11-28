@@ -2,6 +2,12 @@
 # sources this file; the rest is split into common + platform layers.
 ZSH_CONFIG_DIR="$HOME/.config/zsh"
 
+# --- History & shell options ---
+HISTFILE="${ZDOTDIR:-$HOME}/.zsh_history"
+HISTSIZE=50000
+SAVEHIST=50000
+setopt SHARE_HISTORY HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE HIST_REDUCE_BLANKS NO_BEEP
+
 _zsh_source_if_exists() {
   [ -f "$1" ] && source "$1"
 }
@@ -30,24 +36,46 @@ case "$OSTYPE" in
   linux*) _zsh_source_if_exists "$ZSH_CONFIG_DIR/platform/linux.zsh" ;;
 esac
 
-# Only load ZLE/TTY-focused integrations when the shell is attached to a real
-# terminal. This keeps automation like `zsh -ic ...` from printing warnings.
+# Only load completion & ZLE/TTY integrations when attached to a real terminal.
+# This keeps automation like `zsh -ic ...` from printing warnings.
 if [[ -o interactive ]] && [[ -t 1 ]]; then
-  command -v atuin >/dev/null 2>&1 && eval "$(atuin init zsh)"
+  # --- Completion system (before zoxide / fzf / atuin) ---
+  typeset -U fpath FPATH
+  [ -d "$HOME/.local/share/zsh/completions" ] && fpath=("$HOME/.local/share/zsh/completions" $fpath)
+  [ -d /opt/homebrew/share/zsh/site-functions ] && fpath=(/opt/homebrew/share/zsh/site-functions $fpath)
+  [ -d /usr/local/share/zsh/site-functions ] && fpath=(/usr/local/share/zsh/site-functions $fpath)
+
+  autoload -Uz compinit
+  _zcompdump="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump"
+  mkdir -p "${_zcompdump:h}"
+  _zcompdump_stale=("$_zcompdump"(Nmh+24))
+  if [[ ! -f "$_zcompdump" ]] || (( ${#_zcompdump_stale} > 0 )); then
+    compinit -d "$_zcompdump"
+  else
+    compinit -C -d "$_zcompdump"
+  fi
+  unset _zcompdump _zcompdump_stale
+  # Prevent Zsh's built-in _sccs from overriding git-delta's _delta completion.
+  [ -f "$HOME/.local/share/zsh/completions/_delta" ] && compdef _delta delta
+
+  zstyle ':completion:*' menu select
+  zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*' 'l:|=* r:|=*'
+  zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+  zstyle ':completion:*' group-name ''
+  zstyle ':completion:*:descriptions' format '%F{yellow}-- %d --%f'
+  zstyle ':completion:*' use-cache on
+  zstyle ':completion:*' cache-path "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompcache"
+
+  # --- Interactive integrations ---
+  # Load atuin after fzf so Ctrl-R uses Atuin (unified with inline suggestions),
+  # while fzf keeps Ctrl-T (files), Alt-C (dirs), and **<Tab> completion.
   command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
   command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"
   command -v fzf >/dev/null 2>&1 && source <(fzf --zsh)
+  command -v atuin >/dev/null 2>&1 && eval "$(atuin init zsh)"
 
   _zsh_source_share_plugin zsh-autosuggestions zsh-autosuggestions.zsh
   _zsh_source_share_plugin zsh-syntax-highlighting zsh-syntax-highlighting.zsh
-
-  # Keep Ctrl-R for fzf history while still exposing Atuin's full-screen search.
-  if (( ${+widgets[atuin-search]} )); then
-    bindkey -M emacs '^G' atuin-search
-    bindkey -M viins '^G' atuin-search-viins
-    bindkey -M emacs '^[r' atuin-search
-    bindkey -M viins '^[r' atuin-search-viins
-  fi
 fi
 
 unfunction _zsh_source_if_exists

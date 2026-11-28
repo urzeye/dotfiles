@@ -68,8 +68,9 @@ run = """
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "🔧 1/4 同步基础 mise 工具链..."
+echo "🔧 1/5 同步基础 mise 工具链..."
 mise install
+eval "$(mise env -s bash)"
 
 # 少量不在 mise 注册表或资产命名不稳定的 CLI 直接由 uv / go 安装
 command -v http >/dev/null 2>&1 || mise x uv -- uv tool install httpie
@@ -77,7 +78,7 @@ command -v git-filter-repo >/dev/null 2>&1 || mise x uv -- uv tool install git-f
 command -v shfmt >/dev/null 2>&1 || GOBIN="$HOME/.local/bin" mise x go -- go install mvdan.cc/sh/v3/cmd/shfmt@latest
 
 if [ "$(uname -s)" = "Darwin" ] && command -v brew >/dev/null 2>&1; then
-  echo "📦 2/4 同步 Homebrew Brewfile..."
+  echo "📦 2/5 同步 Homebrew Brewfile..."
   BREWFILE="$HOME/.Brewfile"
   if [ ! -f "$BREWFILE" ] && command -v chezmoi >/dev/null 2>&1; then
     SOURCE_BREWFILE="$(chezmoi source-path)/dot_Brewfile"
@@ -85,17 +86,17 @@ if [ "$(uname -s)" = "Darwin" ] && command -v brew >/dev/null 2>&1; then
   fi
   [ -f "$BREWFILE" ] && brew bundle install --file="$BREWFILE" --no-upgrade
 else
-  echo "📦 2/4 跳过 Homebrew（非 macOS 环境）。"
+  echo "📦 2/5 跳过 Homebrew（非 macOS 环境）。"
 fi
 
-echo "🧩 3/4 应用 chezmoi dotfiles..."
+echo "🧩 3/5 应用 chezmoi dotfiles..."
 if command -v chezmoi >/dev/null 2>&1 && [ -d "$(chezmoi source-path)/.git" ]; then
   chezmoi apply
 else
   echo "⚠️ 未检测到 chezmoi 仓库，跳过 dotfiles 应用。"
 fi
 
-echo "🔐 4/4 初始化本机 SSH 与工具默认项..."
+echo "🔐 4/5 初始化本机 SSH 与工具默认项..."
 mkdir -p "$HOME/.ssh" "$HOME/.ssh/config.d"
 chmod 700 "$HOME/.ssh"
 if [ ! -f "$HOME/.ssh/config.local" ]; then
@@ -113,6 +114,36 @@ fi
 if [ "$(uname -s)" = "Darwin" ] && command -v ghostty >/dev/null 2>&1; then
   ghostty +validate-config >/dev/null
 fi
+
+echo "✨ 5/5 生成 Zsh 静态补全..."
+ZSH_COMP_DIR="$HOME/.local/share/zsh/completions"
+mkdir -p "$ZSH_COMP_DIR"
+gen_comp() {
+  local bin="$1" file="$ZSH_COMP_DIR/_$1"
+  shift
+  if command -v "$bin" >/dev/null 2>&1; then
+    if "$@" > "$file.tmp" 2>/dev/null; then
+      mv "$file.tmp" "$file"
+    else
+      rm -f "$file.tmp"
+    fi
+  fi
+}
+gen_comp atuin    atuin gen-completions --shell zsh
+gen_comp bat      bat --completion zsh
+gen_comp chezmoi  chezmoi completion zsh
+gen_comp codex    codex completion zsh
+gen_comp delta    delta --generate-completion zsh
+gen_comp fd       fd --gen-completions zsh
+gen_comp gh       gh completion -s zsh
+gen_comp just     just --completions zsh
+gen_comp mise     mise completion zsh
+gen_comp pnpm     pnpm completion zsh
+gen_comp rg       rg --generate complete-zsh
+gen_comp starship starship completions zsh
+gen_comp uv       uv generate-shell-completion zsh
+gen_comp yq       yq shell-completion zsh
+rm -f "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump"* "$HOME/.zcompdump"*
 
 echo "✅ 基础环境已同步；如需当前终端立即生效，请执行 'exec zsh'。"
 """
