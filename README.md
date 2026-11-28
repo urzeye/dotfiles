@@ -127,7 +127,7 @@ mise run setup:ai
 | 命令 | 作用 |
 | --- | --- |
 | `ls` / `ll` / `la` / `lt` | `eza`（带图标、Git 状态、树形视图） |
-| `cat` / `grep` / `find` | `bat` / `rg --smart-case` / `fd` |
+| `cat` / `rg` | `bat`（Catppuccin Mocha 主题） / `rg --smart-case`（保留原生 `grep`/`find`） |
 | `lg` / `lssh` | `lazygit` / `lazyssh`（自动绑定 `~/.ssh/config.local`） |
 | `m` / `mr` / `v` / `mw` | `mise` / 顺序输出 `mise run` / `mise ls --current` / `mise watch` |
 | `fe [query]` / `fcd [query]` | `fd + fzf` 模糊打开文件 / 跳转目录 |
@@ -173,7 +173,7 @@ ssh-keygen -t ed25519 -a 64 -f ~/.ssh/id_ed25519 -C "$(whoami)@$(hostname)-$(dat
 | `~/.config/mise/config.toml` | 通用 | 运行时、CLI 工具、国内镜像源与 setup 任务 |
 | `~/.config/atuin/config.toml` | 通用 | Atuin 紧凑模式历史搜索配置 |
 | `~/.config/starship.toml` | 通用 | Starship 终端提示符配置 |
-| `~/.gitconfig` | 通用 | Git 默认配置与 `delta` diff 高亮 |
+| `~/.gitconfig`、`~/.config/git/ignore` | 通用 | Git 默认配置、`delta`（Catppuccin Mocha）与全局忽略规则 |
 | `~/.vimrc` | 通用 | 轻量跨终端 16 色 Vim 配置 |
 | `~/.ssh/config`、`~/.ssh/config.d/00-defaults.conf`、`~/.ssh/config.local.example` | 通用 | SSH 分层配置骨架 |
 | `~/.Brewfile` | macOS | Homebrew CLI、桌面应用与字体声明 |

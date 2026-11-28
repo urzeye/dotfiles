@@ -8,10 +8,20 @@
 	navigate = true
 	side-by-side = true
 	line-numbers = true
-	syntax-theme = Monokai Extended
+	syntax-theme = Catppuccin Mocha
+
+[diff]
+	algorithm = histogram
+	colorMoved = default
 
 [merge]
 	conflictStyle = zdiff3
+
+[branch]
+	sort = -committerdate
+
+[tag]
+	sort = -version:refname
 
 [init]
 	defaultBranch = main

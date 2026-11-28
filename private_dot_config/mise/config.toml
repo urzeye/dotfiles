@@ -56,7 +56,10 @@ _.path = [
 	"{{env.HOME}}/.local/bin",
 ]
 
-# --- 终端与 Homebrew ---
+# --- 编辑器、主题与 Homebrew ---
+EDITOR = "vim"
+VISUAL = "vim"
+BAT_THEME = "Catppuccin Mocha"
 COLORTERM = "truecolor"
 HOMEBREW_NO_ENV_HINTS = "1"
 HOMEBREW_NO_INSTALL_CLEANUP = "1"

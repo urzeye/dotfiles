@@ -1,0 +1,8 @@
+# Global git ignore (auto-loaded by Git from ~/.config/git/ignore).
+.DS_Store
+._*
+*.swp
+*.swo
+*~
+.mise.local.toml
+mise.local.toml

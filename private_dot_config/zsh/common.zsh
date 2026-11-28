@@ -20,8 +20,7 @@ alias ll='eza -lh --icons --git --group-directories-first'
 alias la='eza -a --icons --git'
 alias lt='eza --tree --icons --level=2'
 alias cat='bat'
-alias grep='rg --smart-case'  # 小写关键词时忽略大小写，输入大写时恢复严格匹配
-alias find='fd'
+alias rg='rg --smart-case'    # 不覆写 grep/find，避免粘贴 POSIX 命令报错
 alias du='du -h'
 alias df='df -h'
 alias jqp='jq -C -S'

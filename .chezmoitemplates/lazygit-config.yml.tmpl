@@ -7,10 +7,10 @@ gui:
 git:
   pagers:
     - colorArg: always
-      pager: delta --dark --paging=never --line-numbers --syntax-theme='Monokai Extended'
+      pager: delta --dark --paging=never --line-numbers --syntax-theme='Catppuccin Mocha'
 os:
   # 保留 lazygit 自己的 {{ "{{filename}}" }} / {{ "{{line}}" }} 模板变量。
-  edit: 'code --goto {{ "{{filename}}" }}:{{ "{{line}}" }}'
+  edit: '{{ if eq .chezmoi.os "darwin" }}code --goto {{ "{{filename}}" }}:{{ "{{line}}" }}{{ else }}vim +{{ "{{line}}" }} {{ "{{filename}}" }}{{ end }}'
   open: '{{ if eq .chezmoi.os "darwin" }}open{{ else }}xdg-open{{ end }} "{{ "{{filename}}" }}"'
   openLink: '{{ if eq .chezmoi.os "darwin" }}open{{ else }}xdg-open{{ end }} "{{ "{{link}}" }}"'
 update:
