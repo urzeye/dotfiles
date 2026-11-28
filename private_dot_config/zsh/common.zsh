@@ -200,3 +200,57 @@ wxe() {
   if [ -z "$exts" ] || [ $# -eq 0 ]; then echo 'usage: wxe <exts> <command...>'; return 1; fi
   watchexec -r -e "$exts" -- "$@"
 }
+
+# dh = dotfiles help: view full cheatsheet, a section (`dh vim`), or search (`dh 分支`).
+dh() {
+  local doc="$HOME/.config/zsh/cheatsheet.md"
+  local ghostty_doc="$HOME/.config/ghostty/keybinds.md"
+  local query="$*"
+  local section
+  local width="${COLUMNS:-100}"
+  (( width > 120 )) && width=120
+
+  [ -f "$doc" ] || { echo "未找到 $doc，先运行 'chezmoi apply'。"; return 1; }
+
+  _dh_render() {
+    local use_pager="$1"
+    shift
+    if command -v glow >/dev/null 2>&1; then
+      if [ "$use_pager" = "1" ] && [ -t 1 ]; then
+        glow -p -w "$width" "$@"
+      else
+        glow -w "$width" "$@"
+      fi
+    elif command -v bat >/dev/null 2>&1; then
+      bat --style=plain --language=markdown "$@"
+    else
+      cat "$@"
+    fi
+  }
+
+  if [ -z "$query" ]; then
+    _dh_render 1 "$doc"
+  elif [[ "${query:l}" == "ghostty" ]] && [ -f "$ghostty_doc" ]; then
+    _dh_render 1 "$ghostty_doc"
+  else
+    section="$(awk -v q="$query" '
+      BEGIN { lq = tolower(q); show = 0 }
+      /^## / { show = (index(tolower($0), lq) > 0) }
+      show { print }
+    ' "$doc")"
+
+    if [ -n "$section" ]; then
+      printf '%s\n' "$section" | _dh_render 0 -
+    else
+      local -a targets=("$doc")
+      [ -f "$ghostty_doc" ] && targets+=("$ghostty_doc")
+      if command -v rg >/dev/null 2>&1; then
+        rg --smart-case --color=always -C 1 -- "$query" "${targets[@]}" || echo "未找到匹配：$query"
+      else
+        grep -in -C 1 -- "$query" "${targets[@]}" || echo "未找到匹配：$query"
+      fi
+    fi
+  fi
+
+  unfunction _dh_render 2>/dev/null || true
+}

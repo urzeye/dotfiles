@@ -17,6 +17,7 @@ eza = "latest"
 fd = "latest"
 fzf = "latest"
 "github:urzeye/lazyssh" = "latest"
+glow = "latest"
 lazygit = "latest"
 ripgrep = "latest"
 starship = "latest"
@@ -139,6 +140,7 @@ gen_comp codex    codex completion zsh
 gen_comp delta    delta --generate-completion zsh
 gen_comp fd       fd --gen-completions zsh
 gen_comp gh       gh completion -s zsh
+gen_comp glow     glow completion zsh
 gen_comp just     just --completions zsh
 gen_comp mise     mise completion zsh
 gen_comp pnpm     pnpm completion zsh

@@ -122,10 +122,13 @@ mise run setup:ai
 
 ## 常用工作流与速查
 
+> 终端内随时运行 **`dh`** 查看完整速查手册：支持按模块查看（`dh vim`、`dh git`、`dh mise`、`dh ghostty`）或全文检索（`dh 分支`、`dh 剪贴板`）。
+
 ### Shell 别名与函数（`~/.config/zsh/common.zsh`）
 
 | 命令 | 作用 |
 | --- | --- |
+| `dh [模块/关键词]` | 用 `glow` 渲染查阅或检索全套 dotfiles 速查手册（`~/.config/zsh/cheatsheet.md`） |
 | `ls` / `ll` / `la` / `lt` | `eza`（带图标、Git 状态、树形视图） |
 | `cat` / `rg` | `bat`（Catppuccin Mocha 主题） / `rg --smart-case`（保留原生 `grep`/`find`） |
 | `lg` / `lssh` | `lazygit` / `lazyssh`（自动绑定 `~/.ssh/config.local`） |
