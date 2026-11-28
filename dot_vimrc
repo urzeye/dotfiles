@@ -7,13 +7,6 @@ set encoding=utf-8
 set mouse=a
 set noswapfile
 
-" 打通系统剪贴板（macOS 用 unnamed，Linux X11/Wayland 优先 unnamedplus）。
-if has('unnamedplus')
-  set clipboard=unnamed,unnamedplus
-elseif has('clipboard')
-  set clipboard=unnamed
-endif
-
 " --- UI ---
 set number
 set relativenumber
@@ -32,6 +25,13 @@ set display=lastline
 set linebreak
 set list
 set listchars=tab:>-,trail:.,extends:>,precedes:<,nbsp:+
+
+" 模式感知光标（与 VSCodeVim 对齐：Insert 细竖线，Normal / Replace 方块）。
+if !has('gui_running')
+  let &t_SI = "\e[6 q"
+  let &t_SR = "\e[2 q"
+  let &t_EI = "\e[2 q"
+endif
 
 " --- Search ---
 set ignorecase
@@ -59,6 +59,10 @@ augroup dotfiles_vimrc
   " 检测到文件被外部改动时自动重新读取。
   autocmd CursorHold,CursorHoldI * checktime
 
+  " 智能相对行号（对齐 vim.smartRelativeLine）：Normal 用相对行号，Insert 切绝对行号。
+  autocmd InsertEnter * if &number | setlocal norelativenumber | endif
+  autocmd InsertLeave * if &number | setlocal relativenumber | endif
+
   " 重新打开文件时跳回上次退出的位置。
   autocmd BufReadPost *
     \ if line("'\"") > 1 && line("'\"") <= line("$") |
@@ -79,27 +83,57 @@ set foldmethod=manual
 set nofoldenable
 set foldcolumn=0
 
-" --- Keymaps ---
-" Leader 键使用空格（Normal 模式下空格与 l 重复，大拇指最顺手）。
+" --- Keymaps（与 VSCodeVim 肌肉记忆对齐）---
 let mapleader = " "
 nnoremap <Space> <Nop>
 
-" 双击空格清除搜索高亮；快速保存 / 退出。
-nnoremap <silent> <Leader><Space> :nohlsearch<CR>
-nnoremap <Leader>w :w<CR>
-nnoremap <Leader>q :q<CR>
-
-" 快速退出插入模式；在可视模式下也允许用 jk 直接回到 normal。
+" 插入 / 可视模式快速返回 Normal。
 inoremap jk <Esc>
+inoremap jj <Esc>
 xnoremap jk <Esc>
 
-" H / L 在 normal / visual / operator-pending 下表示跳到当前行首 / 行尾。
+" H / L 跳到当前行首非空字符 / 行尾。
 nnoremap H ^
 nnoremap L $
 xnoremap H ^
 xnoremap L $
 onoremap H ^
 onoremap L $
+
+" 高频单键：双击空格清搜索高亮、保存、退出。
+nnoremap <silent> <Leader><Space> :nohlsearch<CR>
+nnoremap <Leader>w :w<CR>
+nnoremap <Leader>q :q<CR>
+
+" 剪贴板隔离工作流：默认不写入系统剪贴板，避免 dd/x 冲掉外部剪贴板；
+" 用 <Leader>y/p/P 显式读写系统剪贴板，<Leader>d 黑洞删除。
+let s:clip = has('unnamedplus') ? '+' : '*'
+execute 'nnoremap <silent> <Leader>y "' . s:clip . 'y'
+execute 'xnoremap <silent> <Leader>y "' . s:clip . 'y'
+execute 'nnoremap <silent> <Leader>p "' . s:clip . 'p'
+execute 'nnoremap <silent> <Leader>P "' . s:clip . 'P'
+execute 'xnoremap <silent> <Leader>p "_d"' . s:clip . 'P'
+nnoremap <silent> <Leader>d "_d
+xnoremap <silent> <Leader>d "_d
+xnoremap <silent> p pgvy
+
+" 选词 / 全选并返回原位置 / 快速确认替换当前词。
+nnoremap <Leader>v viw
+nnoremap <silent> <Leader>a maggVG
+nnoremap <silent> <Leader>' `a
+nnoremap <Leader>r g*:%s///gc<Left><Left><Left>
+
+" Visual 模式缩进后保持选中。
+xnoremap > >gv
+xnoremap < <gv
+
+" 分屏创建与尺寸调整。
+nnoremap <Leader>sv :vsplit<CR>
+nnoremap <Leader>sh :split<CR>
+nnoremap <Leader>k :resize +2<CR>
+nnoremap <Leader>j :resize -2<CR>
+nnoremap <Leader>h :vertical resize -2<CR>
+nnoremap <Leader>l :vertical resize +2<CR>
 
 " --- Colors ---
 set background=dark

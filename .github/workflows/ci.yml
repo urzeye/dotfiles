@@ -47,6 +47,18 @@ jobs:
           bash -n bootstrap/*.sh dot_local/bin/executable_ghostty
           zsh -n private_dot_zshrc private_dot_config/zsh/*.zsh private_dot_config/zsh/platform/*.zsh
           mise x shellcheck@0.11.0 -- shellcheck bootstrap/*.sh dot_local/bin/executable_ghostty
+          python3 -m json.tool private_dot_config/karabiner/karabiner.json >/dev/null
+          python3 - <<'PY'
+          import subprocess, tempfile, tomllib
+          with open("private_dot_config/mise/config.toml", "rb") as f:
+              cfg = tomllib.load(f)
+          for name, task in cfg["tasks"].items():
+              with tempfile.NamedTemporaryFile("w", suffix=".sh", delete=False) as tf:
+                  tf.write(task["run"])
+                  path = tf.name
+              subprocess.run(["bash", "-n", path], check=True)
+              subprocess.run(["mise", "x", "shellcheck@0.11.0", "--", "shellcheck", path], check=True)
+          PY
           mise x actionlint@1.7.11 -- actionlint
           mise x taplo@0.10.0 -- taplo check \
             private_dot_config/atuin/config.toml \
@@ -67,6 +79,7 @@ jobs:
           test ! -e "$tmp_home/bootstrap"
           test ! -e "$tmp_home/README.md"
           test ! -e "$tmp_home/.local/bin/ghostty"
+          test ! -e "$tmp_home/.config/karabiner"
 
           # 验证渲染后的 mise 配置与任务列表可被正常解析
           MISE_CONFIG_DIR="$tmp_home/.config/mise" mise trust "$tmp_home/.config/mise/config.toml"

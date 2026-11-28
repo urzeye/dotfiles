@@ -58,15 +58,22 @@
 
 ## 4. Vim
 
-> `<Leader>` 键为 **空格（`Space`）**；已打通系统剪贴板、开启鼠标、关闭 `.swp`、保留持久 undo（`~/.vim/undo`）。
+> `<Leader>` 键为 **空格（`Space`）**，与 VSCodeVim 肌肉记忆对齐：默认隔离系统剪贴板（防 `dd` 冲掉剪贴板）、开启智能相对行号、模式感知光标、鼠标、无 `.swp`、持久 undo（`~/.vim/undo`）。
 
 | 快捷键 | 模式 | 作用 |
 | --- | --- | --- |
-| `jk` | Insert / Visual | 快速退回 Normal 模式（替代 `Esc`） |
+| `jk` / `jj` | Insert（`jk` 含 Visual） | 快速退回 Normal 模式（替代 `Esc`） |
 | `H` / `L` | Normal / Visual / Operator | 跳到当前行首非空字符（`^`） / 行尾（`$`） |
 | `空格 + 空格` | Normal | 一键清除搜索高亮（`:nohlsearch`） |
-| `空格 + w` | Normal | 快速保存（`:w`） |
-| `空格 + q` | Normal | 快速退出（`:q`） |
+| `空格 + w` / `空格 + q` | Normal | 快速保存（`:w`） / 退出（`:q`） |
+| `空格 + y` / `空格 + p` / `P` | Normal / Visual | 复制到系统剪贴板 / 从系统剪贴板粘贴 |
+| `空格 + d` | Normal / Visual | 删除到黑洞寄存器（不污染剪贴板/寄存器） |
+| `p` / `>` / `<` | Visual | 粘贴不覆写寄存器 / 缩进并保持选中 |
+| `空格 + v` | Normal | 选中光标下整个单词（`viw`） |
+| `空格 + a` / `空格 + '` | Normal | 标记位置并全选 / 跳回原标记位置 |
+| `空格 + r` | Normal | 快速全局确认替换光标下单词（`%s///gc`） |
+| `空格 + sv` / `空格 + sh` | Normal | 竖向分屏 / 横向分屏 |
+| `空格 + h/j/k/l` | Normal | 调整当前分屏宽 / 高 |
 
 ## 5. Mise / Chezmoi / SSH / AI CLI
 
