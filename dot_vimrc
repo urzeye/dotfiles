@@ -143,6 +143,61 @@ nnoremap <silent> <Leader>a maggVG
 nnoremap <silent> <Leader>' `a
 nnoremap <Leader>r g*:%s///gc<Left><Left><Left>
 
+" 按文件类型一键格式化（对齐 VSCodeVim `<Space>=`）：
+" 优先调用本机已有 CLI，语法错误时不破坏原内容，其余类型自动回退原生 gg=G。
+function! s:FormatBuffer() abort
+  let l:view = winsaveview()
+  let l:ft = &filetype
+  let l:cmd = ''
+
+  if l:ft ==# 'json' && executable('jq')
+    let l:cmd = 'jq .'
+  elseif (l:ft ==# 'sh' || l:ft ==# 'bash') && executable('shfmt')
+    let l:cmd = 'shfmt -i 2 -ci'
+  elseif l:ft ==# 'toml' && executable('taplo')
+    let l:cmd = 'taplo fmt -'
+  elseif l:ft ==# 'go' && executable('gofmt')
+    let l:cmd = 'gofmt'
+  elseif l:ft ==# 'rust' && executable('rustfmt')
+    let l:cmd = 'rustfmt'
+  elseif l:ft ==# 'python' && executable('ruff')
+    let l:cmd = 'ruff format -'
+  endif
+
+  if !empty(l:cmd)
+    let l:lines = getline(1, '$')
+    let l:out = systemlist(l:cmd, l:lines)
+    if v:shell_error == 0
+      if l:out !=# l:lines
+        let l:old_len = line('$')
+        if empty(l:out)
+          silent %delete _
+        else
+          call setline(1, l:out)
+          if len(l:out) < l:old_len
+            silent execute (len(l:out) + 1) . ',$delete _'
+          endif
+        endif
+      endif
+      call winrestview(l:view)
+      echomsg 'Formatted with ' . split(l:cmd)[0]
+      return
+    else
+      call winrestview(l:view)
+      echohl WarningMsg
+      echomsg 'Format failed (' . split(l:cmd)[0] . '): ' . get(l:out, 0, 'syntax error')
+      echohl None
+      return
+    endif
+  endif
+
+  silent normal! gg=G
+  call winrestview(l:view)
+  echomsg 'Formatted with Vim indent (gg=G)'
+endfunction
+
+nnoremap <silent> <Leader>= :call <SID>FormatBuffer()<CR>
+
 " Visual 模式缩进后保持选中。
 xnoremap > >gv
 xnoremap < <gv
