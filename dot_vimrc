@@ -128,13 +128,13 @@ nnoremap <Leader>r g*:%s///gc<Left><Left><Left>
 xnoremap > >gv
 xnoremap < <gv
 
-" 分屏创建与尺寸调整。
+" 分屏创建与尺寸调整（与 VSCodeVim 对齐：h/k 增宽/增高，l/j 减宽/减高）。
 nnoremap <Leader>sv :vsplit<CR>
 nnoremap <Leader>sh :split<CR>
 nnoremap <Leader>k :resize +2<CR>
 nnoremap <Leader>j :resize -2<CR>
-nnoremap <Leader>h :vertical resize -2<CR>
-nnoremap <Leader>l :vertical resize +2<CR>
+nnoremap <Leader>h :vertical resize +2<CR>
+nnoremap <Leader>l :vertical resize -2<CR>
 
 " --- Colors ---
 set background=dark
