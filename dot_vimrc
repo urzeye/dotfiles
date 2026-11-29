@@ -5,7 +5,10 @@ syntax on
 filetype plugin indent on
 set encoding=utf-8
 set mouse=a
+set hidden
 set noswapfile
+set nobackup
+set nowritebackup
 
 " --- UI ---
 set number
@@ -65,6 +68,10 @@ augroup dotfiles_vimrc
   autocmd InsertEnter * if &number | setlocal norelativenumber | endif
   autocmd InsertLeave * if &number | setlocal relativenumber | endif
 
+  " 常见配置文件与前端语言自动使用 2 空格缩进（其余语言保持 4 空格）。
+  autocmd FileType yaml,json,toml,sh,zsh,javascript,typescript,html,css,markdown
+    \ setlocal tabstop=2 shiftwidth=2 softtabstop=2
+
   " 重新打开文件时跳回上次退出的位置。
   autocmd BufReadPost *
     \ if line("'\"") > 1 && line("'\"") <= line("$") |
@@ -101,6 +108,16 @@ xnoremap H ^
 xnoremap L $
 onoremap H ^
 onoremap L $
+
+" 软折行友好移动：无计数按屏幕行移动，带相对行号计数（如 5j）仍按逻辑行跳转。
+nnoremap <expr> j v:count == 0 ? 'gj' : 'j'
+nnoremap <expr> k v:count == 0 ? 'gk' : 'k'
+xnoremap <expr> j v:count == 0 ? 'gj' : 'j'
+xnoremap <expr> k v:count == 0 ? 'gk' : 'k'
+
+" 搜索跳转时自动居中并展开折叠。
+nnoremap n nzzzv
+nnoremap N Nzzzv
 
 " 高频单键：双击空格清搜索高亮、保存、退出、大写 U 重做（与 VSCodeVim 对齐）。
 nnoremap <silent> <Leader><Space> :nohlsearch<CR>
