@@ -45,7 +45,7 @@ jobs:
           export PATH="$HOME/.local/bin:$PATH"
 
           bash -n bootstrap/*.sh dot_local/bin/executable_ghostty
-          zsh -n private_dot_zshrc private_dot_config/zsh/*.zsh private_dot_config/zsh/platform/*.zsh
+          zsh -n private_dot_zprofile private_dot_zshrc private_dot_config/zsh/*.zsh private_dot_config/zsh/platform/*.zsh
           mise x shellcheck@0.11.0 -- shellcheck bootstrap/*.sh dot_local/bin/executable_ghostty
           python3 -m json.tool private_dot_config/karabiner/karabiner.json >/dev/null
           python3 - <<'PY'

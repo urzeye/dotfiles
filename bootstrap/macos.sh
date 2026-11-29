@@ -48,5 +48,5 @@ cat <<'EOF'
 macOS bootstrap complete.
 
 Now:
-  exec zsh
+  exec zsh -l
 EOF

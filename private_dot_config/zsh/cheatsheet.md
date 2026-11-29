@@ -261,6 +261,7 @@ chezmoi update                            # 从远端拉取并应用
 
 | 文件路径 | 用途 |
 | --- | --- |
+| `~/.zprofile.local` | 本机私有登录环境变量与 `PATH`（如 JetBrains Toolbox CLI 脚本） |
 | `~/.config/mise/config.local.toml` | 本机可选语言工具链（如 Java / Rust）或单机版本覆写 |
 | `~/.gitconfig.local` | 本机私有 Git 邮箱、签名密钥、`gh` credential helper |
 | `~/.ssh/config.local` | 本机个人 SSH 主机列表（由你或 `lssh` 直接管理） |

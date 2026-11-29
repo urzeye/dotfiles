@@ -1,5 +1,5 @@
-# Shell entrypoint managed by chezmoi. ~/.zshrc only activates mise and then
-# sources this file; the rest is split into common + platform layers.
+# Shell entrypoint managed by chezmoi. ~/.zshrc normalizes PATH and sources
+# this file; the rest is split into common + platform layers.
 ZSH_CONFIG_DIR="$HOME/.config/zsh"
 
 # --- History & shell options ---
@@ -36,10 +36,9 @@ case "$OSTYPE" in
   linux*) _zsh_source_if_exists "$ZSH_CONFIG_DIR/platform/linux.zsh" ;;
 esac
 
-# Only load completion & ZLE/TTY integrations when attached to a real terminal.
-# This keeps automation like `zsh -ic ...` from printing warnings.
-if [[ -o interactive ]] && [[ -t 1 ]]; then
-  # --- Completion system (before zoxide / fzf / atuin) ---
+# Initialize completion before `mise activate` so mise's hook sees `compdef`
+# already loaded and does not run a duplicate `compinit -i` into ~/.zcompdump.
+if [[ -o interactive ]]; then
   typeset -U fpath FPATH
   [ -d "$HOME/.local/share/zsh/completions" ] && fpath=("$HOME/.local/share/zsh/completions" $fpath)
   [ -d /opt/homebrew/share/zsh/site-functions ] && fpath=(/opt/homebrew/share/zsh/site-functions $fpath)
@@ -65,7 +64,17 @@ if [[ -o interactive ]] && [[ -t 1 ]]; then
   zstyle ':completion:*:descriptions' format '%F{yellow}-- %d --%f'
   zstyle ':completion:*' use-cache on
   zstyle ':completion:*' cache-path "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompcache"
+fi
 
+# Activate mise after compinit (so tool completions reuse it) and before
+# interactive integrations (so mise-managed tools like starship/fzf/atuin are on PATH).
+if [[ -n "${commands[mise]:-}" ]]; then
+  eval "$("${commands[mise]}" activate zsh)"
+fi
+
+# Only load ZLE/TTY integrations when attached to a real terminal.
+# This keeps automation like `zsh -ic ...` from printing warnings.
+if [[ -o interactive ]] && [[ -t 1 ]]; then
   # --- Interactive integrations ---
   # Load atuin after fzf so Ctrl-R uses Atuin (unified with inline suggestions),
   # while fzf keeps Ctrl-T (files), Alt-C (dirs), and **<Tab> completion.

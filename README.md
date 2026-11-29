@@ -147,6 +147,7 @@ mise run setup:ai
 
 ### 本机私有覆盖（`*.local` 分层）
 
+- **Zsh（Login）**：`~/.zprofile`（受管）负责路径去重、Homebrew 零 fork 环境与国内镜像；本机专属路径（如 JetBrains Toolbox CLI 脚本）写入 `~/.zprofile.local`（不入库，由 `~/.zprofile` 自动加载）。
 - **Mise**：`~/.config/mise/config.toml`（受管）只维护通用基础工具；本机可选工具链（如 Java / Rust）或单机版本覆写写入 `~/.config/mise/config.local.toml`（`mise` 原生自动加载，不入库）。
 - **SSH**：`~/.ssh/config`（受管）按顺序引入 `~/.orbstack/ssh/config`、`~/.ssh/config.d/*.conf`（跨机默认项）与 `~/.ssh/config.local`（不入库）。直接运行 `lssh` / `lazyssh` 即可管理个人主机，文件缺失时会自动初始化。
 - **Git**：`~/.gitconfig`（受管）末尾自动引入 `~/.gitconfig.local`（不入库）。如需按机器覆写邮箱、签名密钥或 `gh` credential helper，直接写入 `~/.gitconfig.local`，不会污染受管配置。
@@ -176,7 +177,7 @@ ssh-keygen -t ed25519 -a 64 -f ~/.ssh/id_ed25519 -C "$(whoami)@$(hostname)-$(dat
 
 | 目标路径 | 平台 | 说明 |
 | --- | --- | --- |
-| `~/.zshrc`、`~/.config/zsh/**` | 通用 | PATH 引导、`mise activate`、共享与平台分层 zsh 配置 |
+| `~/.zprofile`、`~/.zshrc`、`~/.config/zsh/**` | 通用 | Login 环境、Homebrew 镜像、PATH 引导、`mise activate`、共享与平台分层 zsh 配置 |
 | `~/.config/mise/config.toml` | 通用 | 运行时、CLI 工具、国内镜像源与 setup 任务 |
 | `~/.config/atuin/config.toml` | 通用 | Atuin 紧凑模式历史搜索配置 |
 | `~/.config/starship.toml` | 通用 | Starship 终端提示符配置 |
@@ -189,4 +190,4 @@ ssh-keygen -t ed25519 -a 64 -f ~/.ssh/id_ed25519 -C "$(whoami)@$(hostname)-$(dat
 | `~/Library/Application Support/lazygit/config.yml` | macOS | Lazygit 配置（由公共模板渲染） |
 | `~/.config/lazygit/config.yml` | Linux | Lazygit 配置（由公共模板渲染） |
 
-**刻意不受 `chezmoi` 管理的本机文件**：`~/.config/mise/config.local.toml`、`~/.ssh/config.local`、`~/.gitconfig.local`、`~/Library/Preferences/pnpm/rc`。
+**刻意不受 `chezmoi` 管理的本机文件**：`~/.zprofile.local`、`~/.config/mise/config.local.toml`、`~/.ssh/config.local`、`~/.gitconfig.local`、`~/Library/Preferences/pnpm/rc`。

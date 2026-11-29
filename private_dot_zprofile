@@ -1,0 +1,32 @@
+# Login shell environment managed by chezmoi (runs once per login session).
+typeset -U path PATH fpath FPATH manpath MANPATH infopath INFOPATH
+
+if [[ "$OSTYPE" == darwin* ]]; then
+  # Zero-fork equivalent of `brew shellenv` for Apple Silicon / Intel macOS.
+  if [ -x /opt/homebrew/bin/brew ]; then
+    export HOMEBREW_PREFIX="/opt/homebrew"
+    export HOMEBREW_CELLAR="/opt/homebrew/Cellar"
+    export HOMEBREW_REPOSITORY="/opt/homebrew"
+    infopath=("/opt/homebrew/share/info" $infopath)
+  elif [ -x /usr/local/bin/brew ]; then
+    export HOMEBREW_PREFIX="/usr/local"
+    export HOMEBREW_CELLAR="/usr/local/Cellar"
+    export HOMEBREW_REPOSITORY="/usr/local/Homebrew"
+    infopath=("/usr/local/share/info" $infopath)
+  fi
+
+  # Homebrew 国内镜像加速（与 ~/.config/mise/config.toml 镜像策略配套）。
+  if [ -n "${HOMEBREW_PREFIX:-}" ]; then
+    export HOMEBREW_API_DOMAIN="https://mirrors.ustc.edu.cn/homebrew-bottles/api"
+    export HOMEBREW_BOTTLE_DOMAIN="https://mirrors.ustc.edu.cn/homebrew-bottles"
+    export HOMEBREW_PIP_INDEX_URL="https://pypi.mirrors.ustc.edu.cn/simple"
+  fi
+fi
+
+# Maintain PATH precedence: ~/.local/bin > /opt/homebrew > /usr/local > system.
+[ -d /usr/local/bin ] && path=(/usr/local/bin /usr/local/sbin $path)
+[ -d /opt/homebrew/bin ] && path=(/opt/homebrew/bin /opt/homebrew/sbin $path)
+[ -d "$HOME/.local/bin" ] && path=("$HOME/.local/bin" $path)
+
+# Machine-local login overrides (not tracked by chezmoi, e.g. JetBrains Toolbox).
+[ -f "$HOME/.zprofile.local" ] && source "$HOME/.zprofile.local"
