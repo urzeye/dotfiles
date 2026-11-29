@@ -273,6 +273,13 @@ chezmoi update                            # 从远端拉取并应用
 | `mc` / `mi` / `mdt` | `mvn clean` / `mvn install` / `mvn dependency:tree` |
 | `mcp` / `mist` | `mvn clean package -DskipTests` / `mvn install -DskipTests` |
 
+### macOS 实用函数（`platform/darwin.zsh`）
+
+| 命令 | 作用与示例 |
+| --- | --- |
+| `fixapp [路径或应用名...]` | 移除 Gatekeeper 隔离属性（`xattr -r -d com.apple.quarantine`），修复“应用已损坏，无法打开”；不传参时用 `fzf` 从 `Applications` 多选，权限不足自动 `sudo` |
+| `gkeys [关键词]` | 快捷查看 Ghostty 快捷键速查（等价于 `dh ghostty`） |
+
 ### macOS 配套效率工具（`dot_Brewfile`）
 
 | 工具 | 用途 |
