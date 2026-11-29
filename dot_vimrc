@@ -102,10 +102,11 @@ xnoremap L $
 onoremap H ^
 onoremap L $
 
-" 高频单键：双击空格清搜索高亮、保存、退出。
+" 高频单键：双击空格清搜索高亮、保存、退出、大写 U 重做（与 VSCodeVim 对齐）。
 nnoremap <silent> <Leader><Space> :nohlsearch<CR>
 nnoremap <Leader>w :w<CR>
 nnoremap <Leader>q :q<CR>
+nnoremap U <C-r>
 
 " 剪贴板隔离工作流：默认不写入系统剪贴板，避免 dd/x 冲掉外部剪贴板；
 " 用 <Leader>y/p/P 显式读写系统剪贴板，<Leader>d 黑洞删除。

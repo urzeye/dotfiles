@@ -135,6 +135,7 @@
 | `H` / `L` | Normal / Visual / Operator | 跳到当前行首非空字符（`^`） / 行尾（`$`） |
 | `空格 + 空格` | Normal | 一键清除搜索高亮（`:nohlsearch`） |
 | `空格 + w` / `空格 + q` | Normal | 快速保存（`:w`） / 退出（`:q`） |
+| `u` / `U` | Normal | 撤销 / 重做（`U` 等价于 `Ctrl+R`，与 VSCodeVim 对齐） |
 | `空格 + y` | Normal / Visual | 复制到系统剪贴板 |
 | `空格 + p` / `空格 + P` | Normal | 从系统剪贴板粘贴（光标后 / 光标前） |
 | `空格 + p` | Visual | 用系统剪贴板替换选中文本（不污染任何寄存器） |
