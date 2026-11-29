@@ -75,6 +75,17 @@ fi
 # Only load ZLE/TTY integrations when attached to a real terminal.
 # This keeps automation like `zsh -ic ...` from printing warnings.
 if [[ -o interactive ]] && [[ -t 1 ]]; then
+  # Explicitly lock ZLE to Emacs mode so EDITOR/VISUAL=vim (exported by mise)
+  # does not silently switch Zsh into viins mode and break Ctrl-A/E/K/F/B.
+  bindkey -e
+  # Restore Delete / Home / End in Emacs keymap (macOS /etc/zshrc may have bound
+  # them on viins if EDITOR=vim was inherited, and Linux often leaves them unbound).
+  bindkey '^[[3~' delete-char
+  bindkey '^[[H' beginning-of-line
+  bindkey '^[[F' end-of-line
+  bindkey '^[OH' beginning-of-line
+  bindkey '^[OF' end-of-line
+
   # --- Interactive integrations ---
   # Load atuin after fzf so Ctrl-R uses Atuin (unified with inline suggestions),
   # while fzf keeps Ctrl-T (files), Alt-C (dirs), and **<Tab> completion.
