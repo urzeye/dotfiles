@@ -285,30 +285,82 @@ cpwd() {
   echo "已复制: $dir"
 }
 
+# List macOS listening TCP sockets (including root-owned processes) without sudo.
+# Outputs tab-separated fields: proto, address, pid, process.
+_darwin_tcp_listen() {
+  local target_port="${1:-}"
+  netstat -anv -p tcp 2>/dev/null | awk -v target="$target_port" '
+    $6 == "LISTEN" {
+      addr = $4
+      if (!match(addr, /\.[0-9]+$/)) next
+      lport = substr(addr, RSTART + 1)
+      if (target != "" && lport != target) next
+      host = substr(addr, 1, RSTART - 1)
+      if (index(host, ":") > 0) host = "[" host "]"
+
+      proc_pid = $11
+      for (i = 12; i <= NF - 8; i++) proc_pid = proc_pid " " $i
+
+      if (match(proc_pid, /:[0-9]+$/)) {
+        proc = substr(proc_pid, 1, RSTART - 1)
+        pid = substr(proc_pid, RSTART + 1)
+      } else {
+        proc = "-"
+        pid = proc_pid
+      }
+
+      printf "%s\t%s:%s\t%s\t%s\n", $1, host, lport, pid, proc
+    }
+  '
+}
+
+_format_darwin_tcp_listen() {
+  awk -F'\t' '
+    BEGIN { printf "%-6s %-28s %-8s %s\n", "PROTO", "ADDRESS", "PID", "PROCESS" }
+    { printf "%-6s %-28s %-8s %s\n", $1, $2, $3, $4 }
+  '
+}
+
 # Inspect listening TCP ports: `port` (all) or `port <number>`.
 port() {
-  if [ $# -eq 0 ]; then
-    if command -v lsof >/dev/null 2>&1; then
-      lsof -nP -iTCP -sTCP:LISTEN
-    elif command -v ss >/dev/null 2>&1; then
-      ss -tlnp
-    else
-      echo '需要 lsof 或 ss。' >&2
-      return 1
-    fi
-    return
+  local p="${1:-}"
+  if [ -n "$p" ]; then
+    [[ "$p" == <-> ]] || { echo 'usage: port [port_number]'; return 1; }
   fi
 
-  local p="$1"
-  [[ "$p" == <-> ]] || { echo 'usage: port [port_number]'; return 1; }
+  if [[ "$OSTYPE" == darwin* ]] && command -v netstat >/dev/null 2>&1; then
+    local rows
+    rows="$(_darwin_tcp_listen "$p")"
+    if [ -z "$rows" ]; then
+      if [ -n "$p" ]; then
+        echo "端口 $p 未被监听。"
+      else
+        echo "当前无监听中的 TCP 端口。"
+      fi
+      return 1
+    fi
+    printf '%s\n' "$rows" | _format_darwin_tcp_listen
+    return 0
+  fi
 
-  if command -v lsof >/dev/null 2>&1; then
-    lsof -nP -iTCP:"$p" -sTCP:LISTEN
-  elif command -v ss >/dev/null 2>&1; then
-    ss -tlnp "sport = :$p"
+  if [ -z "$p" ]; then
+    if command -v ss >/dev/null 2>&1; then
+      ss -tlnp
+    elif command -v lsof >/dev/null 2>&1; then
+      lsof -nP -iTCP -sTCP:LISTEN
+    else
+      echo '需要 ss 或 lsof。' >&2
+      return 1
+    fi
   else
-    echo '需要 lsof 或 ss。' >&2
-    return 1
+    if command -v ss >/dev/null 2>&1; then
+      ss -tlnp "sport = :$p"
+    elif command -v lsof >/dev/null 2>&1; then
+      lsof -nP -iTCP:"$p" -sTCP:LISTEN
+    else
+      echo '需要 ss 或 lsof。' >&2
+      return 1
+    fi
   fi
 }
 
@@ -318,20 +370,35 @@ killport() {
   local sig="${2:-9}"
   [[ "$p" == <-> ]] || { echo 'usage: killport <port_number> [signal]'; return 1; }
 
-  if ! command -v lsof >/dev/null 2>&1; then
-    echo 'killport 需要 lsof。' >&2
-    return 1
-  fi
-
   local -a pids
-  pids=("${(@f)$(lsof -nP -t -iTCP:"$p" -sTCP:LISTEN 2>/dev/null | sort -u)}")
-  if (( ${#pids[@]} == 0 )) || [ -z "${pids[1]}" ]; then
-    echo "端口 $p 未被监听。"
-    return 1
+  if [[ "$OSTYPE" == darwin* ]] && command -v netstat >/dev/null 2>&1; then
+    local rows
+    rows="$(_darwin_tcp_listen "$p")"
+    if [ -z "$rows" ]; then
+      echo "端口 $p 未被监听。"
+      return 1
+    fi
+
+    printf '%s\n' "$rows" | _format_darwin_tcp_listen
+    pids=("${(@f)$(printf '%s\n' "$rows" | awk -F'\t' '$3 ~ /^[0-9]+$/ { print $3 }' | sort -u)}")
+    if (( ${#pids[@]} == 0 )) || [ -z "${pids[1]}" ]; then
+      echo "无法获取端口 $p 对应的进程 PID。" >&2
+      return 1
+    fi
+  else
+    if ! command -v lsof >/dev/null 2>&1; then
+      echo 'killport 需要 lsof。' >&2
+      return 1
+    fi
+    pids=("${(@f)$(lsof -nP -t -iTCP:"$p" -sTCP:LISTEN 2>/dev/null | sort -u)}")
+    if (( ${#pids[@]} == 0 )) || [ -z "${pids[1]}" ]; then
+      echo "端口 $p 未被监听。"
+      return 1
+    fi
+    lsof -nP -iTCP:"$p" -sTCP:LISTEN
   fi
 
-  lsof -nP -iTCP:"$p" -sTCP:LISTEN
-  kill -"$sig" "${pids[@]}"
+  kill -"$sig" "${pids[@]}" 2>/dev/null || sudo kill -"$sig" "${pids[@]}"
 }
 
 # Extract common archive formats without memorizing flags.
