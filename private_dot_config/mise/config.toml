@@ -120,6 +120,10 @@ if [ "$(uname -s)" = "Darwin" ] && command -v ghostty >/dev/null 2>&1; then
   ghostty +validate-config >/dev/null
 fi
 
+if [ "$(uname -s)" = "Darwin" ] && [ -d "/Applications/Visual Studio Code.app" ] && command -v openwith >/dev/null 2>&1; then
+  openwith -a "Visual Studio Code" json yaml yml toml sh log xml ini
+fi
+
 echo "✨ 5/5 生成 Zsh 静态补全..."
 ZSH_COMP_DIR="$HOME/.local/share/zsh/completions"
 mkdir -p "$ZSH_COMP_DIR"

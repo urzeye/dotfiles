@@ -13,6 +13,7 @@ Library/Preferences/**
 .config/karabiner
 .config/karabiner/**
 .local/bin/ghostty
+.local/bin/openwith
 Library
 Library/**
 {{- end }}

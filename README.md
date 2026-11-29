@@ -95,7 +95,7 @@ git add -A && git commit -m "chore: update dotfiles" && git push
 
 | 任务 | 说明 |
 | --- | --- |
-| `mise run setup` | 同步基础 CLI 工具、macOS Brewfile、应用 dotfiles、初始化 `~/.ssh/config.local`、生成 Zsh 静态补全并校验 Ghostty 配置 |
+| `mise run setup` | 同步基础 CLI 工具、macOS Brewfile、应用 dotfiles、初始化 `~/.ssh/config.local`、绑定常见代码文件默认用 VS Code 打开、生成 Zsh 静态补全并校验 Ghostty 配置 |
 | `mise run setup:ai` | 安装 / 更新 AI CLI 工具链（Codex、OpenSpec、Claude Code、Antigravity CLI `agy`） |
 | `mise run setup:full` | `setup` + 将 Java / Maven / Rust / tokei 写入本机 `~/.config/mise/config.local.toml` 并安装 + `setup:ai` |
 
@@ -140,7 +140,7 @@ mise run setup:ai
 | `port [端口]` / `killport <端口>` | 查看或终止监听指定 TCP 端口的进程 |
 | `mkcd` / `cpwd` / `extract` | 建目录并进入 / 复制当前路径 / 万能解压常见压缩包 |
 | `proxy [端口]` / `unproxy` / `myip` | 终端临时开关代理 / 查看局域网与公网 IP |
-| `fixapp` / `flushdns` / `cdf` | macOS 移除应用隔离属性 / 刷新 DNS 缓存 / 跳到 Finder 目录（`darwin.zsh`） |
+| `fixapp` / `openwith` / `flushdns` / `cdf` | macOS 移除应用隔离 / 查看修改默认打开方式 / 刷新 DNS / 跳到 Finder 目录 |
 | `Ctrl-R` | `atuin` 紧凑历史搜索（再按 `Ctrl-R` 切换目录 / 工作区 / 全局过滤） |
 | `Ctrl-E` / `→`（`左 Option+F`） | 采纳整条 / 逐词行内灰字预测（`zsh-autosuggestions`） |
 | `Tab` / `Ctrl-T` / `Alt-C` | Zsh 彩色方向键菜单补全 / `fzf` 模糊选文件 / `fzf` 模糊跳目录 |
@@ -185,7 +185,7 @@ ssh-keygen -t ed25519 -a 64 -f ~/.ssh/id_ed25519 -C "$(whoami)@$(hostname)-$(dat
 | `~/.vimrc` | 通用 | 轻量跨终端 16 色 Vim 配置 |
 | `~/.ssh/config`、`~/.ssh/config.d/00-defaults.conf`、`~/.ssh/config.local.example` | 通用 | SSH 分层配置骨架 |
 | `~/.Brewfile` | macOS | Homebrew CLI、桌面应用与字体声明 |
-| `~/.config/ghostty/config`、`~/.local/bin/ghostty` | macOS | Ghostty 配置与 CLI 启动器封装 |
+| `~/.config/ghostty/config`、`~/.local/bin/ghostty`、`~/.local/bin/openwith` | macOS | Ghostty 配置、CLI 启动器封装与默认打开方式管理脚本 |
 | `~/.config/karabiner/karabiner.json` | macOS | Karabiner-Elements 外接键盘改键配置 |
 | `~/Library/Application Support/lazygit/config.yml` | macOS | Lazygit 配置（由公共模板渲染） |
 | `~/.config/lazygit/config.yml` | Linux | Lazygit 配置（由公共模板渲染） |

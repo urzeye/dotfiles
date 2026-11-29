@@ -293,6 +293,7 @@ chezmoi update                            # 从远端拉取并应用
 | 命令 | 作用与示例 |
 | --- | --- |
 | `fixapp [路径或应用名...]` | 移除 Gatekeeper 隔离属性（`xattr -r -d com.apple.quarantine`），修复“应用已损坏，无法打开”；不传参时用 `fzf` 从 `Applications` 多选，权限不足自动 `sudo` |
+| `openwith <后缀> [应用]` | 查看或修改 macOS 默认打开方式（如 `openwith json`、`openwith json code`、批量 `openwith -a code json yaml`；`mr setup` 已默认将常见代码/配置后缀绑定到 VS Code） |
 | `flushdns` | 刷新 macOS DNS 缓存（`dscacheutil -flushcache` + `killall -HUP mDNSResponder`） |
 | `cdf` | 终端跳转到当前 Finder 最前端打开的目录（反向操作用系统自带 `open .`） |
 | `gkeys [关键词]` | 快捷查看 Ghostty 快捷键速查（等价于 `dh ghostty`） |

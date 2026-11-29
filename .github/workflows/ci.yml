@@ -44,9 +44,9 @@ jobs:
         run: |
           export PATH="$HOME/.local/bin:$PATH"
 
-          bash -n bootstrap/*.sh dot_local/bin/executable_ghostty
+          bash -n bootstrap/*.sh dot_local/bin/executable_ghostty dot_local/bin/executable_openwith
           zsh -n private_dot_zprofile private_dot_zshrc private_dot_config/zsh/*.zsh private_dot_config/zsh/platform/*.zsh
-          mise x shellcheck@0.11.0 -- shellcheck bootstrap/*.sh dot_local/bin/executable_ghostty
+          mise x shellcheck@0.11.0 -- shellcheck bootstrap/*.sh dot_local/bin/executable_ghostty dot_local/bin/executable_openwith
           python3 -m json.tool private_dot_config/karabiner/karabiner.json >/dev/null
           python3 - <<'PY'
           import subprocess, tempfile, tomllib
@@ -79,6 +79,7 @@ jobs:
           test ! -e "$tmp_home/bootstrap"
           test ! -e "$tmp_home/README.md"
           test ! -e "$tmp_home/.local/bin/ghostty"
+          test ! -e "$tmp_home/.local/bin/openwith"
           test ! -e "$tmp_home/.config/karabiner"
 
           # 验证渲染后的 mise 配置与任务列表可被正常解析
