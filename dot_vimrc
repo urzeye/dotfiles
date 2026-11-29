@@ -161,34 +161,36 @@ nnoremap <Leader>l :vertical resize -2<CR>
 
 " --- Colors ---
 set background=dark
-if has('termguicolors')
-  set notermguicolors
+
+" 在支持真彩色的终端（Ghostty / VS Code / 现代 SSH）启用 24-bit TrueColor；
+" 不支持真彩色的旧终端保持终端色，避免花屏。
+if has('termguicolors') && ($COLORTERM =~# 'truecolor\|24bit' || &term =~# 'ghostty\|kitty\|alacritty\|wezterm')
+  if empty(&t_8f)
+    let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
+  endif
+  if empty(&t_8b)
+    let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
+  endif
+  set termguicolors
 endif
 
-" 保守的 16 色配置 + 透明背景（ctermbg=NONE）：
-" 在 Ghostty 下自然融入 Catppuccin Mocha 半透明背景，在 Linux SSH 下也不易发蓝。
-highlight clear
-if exists('syntax_on')
-  syntax reset
-endif
+" 仅对 catppuccin_mocha 启用透明背景，自然融入 Ghostty 半透明毛玻璃；
+" 手动 `:colorscheme <其他主题>` 时保留目标主题原样配色。
+augroup dotfiles_colors
+  autocmd!
+  autocmd ColorScheme catppuccin_mocha highlight Normal ctermbg=NONE guibg=NONE
+augroup END
 
-highlight Normal ctermfg=White ctermbg=NONE guifg=#d0d0d0 guibg=NONE
-highlight CursorLine term=NONE cterm=NONE ctermbg=Black guibg=#303030
-highlight LineNr term=NONE cterm=NONE ctermfg=DarkGray ctermbg=NONE guifg=#808080 guibg=NONE
-highlight SpecialKey term=NONE cterm=NONE ctermfg=DarkGray ctermbg=NONE gui=NONE guifg=#808080 guibg=NONE
-highlight NonText term=NONE cterm=NONE ctermfg=DarkGray ctermbg=NONE gui=NONE guifg=#808080 guibg=NONE
-highlight CursorLineNr cterm=bold ctermfg=Yellow ctermbg=Black gui=bold guifg=#ffcc66 guibg=#303030
-highlight Visual ctermfg=White ctermbg=Blue guifg=#ffffff guibg=#3a5f87
-highlight Search ctermfg=Black ctermbg=Yellow guifg=#111111 guibg=#ffd75f
-highlight IncSearch cterm=bold ctermfg=Black ctermbg=Yellow gui=bold guifg=#111111 guibg=#ffd75f
-highlight StatusLine cterm=bold ctermfg=White ctermbg=Black gui=bold guifg=#e6e6e6 guibg=#1c1c1c
-highlight StatusLineNC ctermfg=DarkGray ctermbg=Black guifg=#808080 guibg=#1c1c1c
-highlight Comment ctermfg=Green guifg=#7fbf7f
-highlight Constant ctermfg=Magenta guifg=#d787d7
-highlight String ctermfg=Yellow guifg=#d7af5f
-highlight Identifier ctermfg=Cyan guifg=#87d7d7
-highlight Statement cterm=bold ctermfg=Yellow gui=bold guifg=#ffd75f
-highlight PreProc ctermfg=Magenta guifg=#d787d7
-highlight Type ctermfg=Cyan guifg=#87d7d7
-highlight Special ctermfg=Yellow guifg=#ffd75f
-highlight Error cterm=bold ctermfg=White ctermbg=Red gui=bold guifg=#ffffff guibg=#d70000
+" 优先加载 chezmoi 托管的单文件 Catppuccin Mocha；
+" 若在不支持真彩色的旧终端或配色文件缺失，则自动回退到 Vim 原生内置主题。
+if &termguicolors && !empty(globpath(&rtp, 'colors/catppuccin_mocha.vim'))
+  colorscheme catppuccin_mocha
+else
+  for s:fallback in ['habamax', 'desert', 'default']
+    if !empty(globpath(&rtp, 'colors/' . s:fallback . '.vim'))
+      execute 'colorscheme ' . s:fallback
+      break
+    endif
+  endfor
+  highlight Normal ctermbg=NONE
+endif

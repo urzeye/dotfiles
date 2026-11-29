@@ -182,7 +182,7 @@ ssh-keygen -t ed25519 -a 64 -f ~/.ssh/id_ed25519 -C "$(whoami)@$(hostname)-$(dat
 | `~/.config/atuin/config.toml` | 通用 | Atuin 紧凑模式历史搜索配置 |
 | `~/.config/starship.toml` | 通用 | Starship 终端提示符配置 |
 | `~/.gitconfig`、`~/.config/git/ignore` | 通用 | Git 默认配置、`delta`（Catppuccin Mocha）与全局忽略规则 |
-| `~/.vimrc` | 通用 | 轻量跨终端 16 色 Vim 配置 |
+| `~/.vimrc`、`~/.vim/colors/catppuccin_mocha.vim` | 通用 | 轻量跨终端 Vim 配置与单文件 Catppuccin Mocha 主题（旧终端自动回退原生主题） |
 | `~/.ssh/config`、`~/.ssh/config.d/00-defaults.conf`、`~/.ssh/config.local.example` | 通用 | SSH 分层配置骨架 |
 | `~/.Brewfile` | macOS | Homebrew CLI、桌面应用与字体声明 |
 | `~/.config/ghostty/config`、`~/.local/bin/ghostty`、`~/.local/bin/openwith` | macOS | Ghostty 配置、CLI 启动器封装与默认打开方式管理脚本 |

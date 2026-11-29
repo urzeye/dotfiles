@@ -127,7 +127,7 @@
 ## 4. Vim
 
 > `<Leader>` 键为 **空格（`Space`）**，已与 VSCodeVim 肌肉记忆全面对齐：  
-> 默认隔离系统剪贴板（防 `dd`/`x` 冲掉外部剪贴板）、智能相对行号（Normal 相对 / Insert 绝对）、模式感知光标（Insert 竖线 / Normal 方块）、鼠标支持、无 `.swp`、持久 undo（`~/.vim/undo`）、透明背景 16 色高亮。
+> 默认隔离系统剪贴板（防 `dd`/`x` 冲掉外部剪贴板）、智能相对行号（Normal 相对 / Insert 绝对）、模式感知光标（Insert 竖线 / Normal 方块）、鼠标支持、无 `.swp`、持久 undo（`~/.vim/undo`）、Catppuccin Mocha 真彩色透明主题（旧终端自动回退原生 `habamax`，随时 `:colorscheme` 切换）。
 
 | 快捷键 | 模式 | 作用 |
 | --- | --- | --- |
