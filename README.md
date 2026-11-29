@@ -137,6 +137,10 @@ mise run setup:ai
 | `fco` / `fgh` / `fkill` | `fzf` 切换 Git 分支 / 浏览提交 diff / 终止进程 |
 | `gbc [base]` | 清理已合并（含 GitHub squash-merge PR）的本地分支 |
 | `wx <cmd>` / `wxe <exts> <cmd>` | `watchexec` 文件变更自动重跑命令 |
+| `port [端口]` / `killport <端口>` | 查看或终止监听指定 TCP 端口的进程 |
+| `mkcd` / `cpwd` / `extract` | 建目录并进入 / 复制当前路径 / 万能解压常见压缩包 |
+| `proxy [端口]` / `unproxy` / `myip` | 终端临时开关代理 / 查看局域网与公网 IP |
+| `fixapp` / `flushdns` / `cdf` | macOS 移除应用隔离属性 / 刷新 DNS 缓存 / 跳到 Finder 目录（`darwin.zsh`） |
 | `Ctrl-R` | `atuin` 紧凑历史搜索（再按 `Ctrl-R` 切换目录 / 工作区 / 全局过滤） |
 | `Ctrl-E` / `→`（`左 Option+F`） | 采纳整条 / 逐词行内灰字预测（`zsh-autosuggestions`） |
 | `Tab` / `Ctrl-T` / `Alt-C` | Zsh 彩色方向键菜单补全 / `fzf` 模糊选文件 / `fzf` 模糊跳目录 |

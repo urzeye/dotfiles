@@ -36,6 +36,7 @@ alias gswc='git switch -c'    # gswc = git switch -c (new branch)
 alias gcm='git commit -m'     # gcm = git commit message
 alias gcan='git commit --amend --no-edit'
 alias gundo='git reset --soft HEAD~1'
+alias grs='git restore'       # grs = git restore
 alias gp='git push'           # gp = git push
 alias gpf='git push --force-with-lease'
 alias gl='git pull'           # gl = git pull
@@ -258,6 +259,192 @@ wxe() {
   shift
   if [ -z "$exts" ] || [ $# -eq 0 ]; then echo 'usage: wxe <exts> <command...>'; return 1; fi
   watchexec -r -e "$exts" -- "$@"
+}
+
+# Create a directory (including parents) and cd into it.
+mkcd() {
+  [ $# -eq 1 ] || { echo 'usage: mkcd <dir>'; return 1; }
+  mkdir -p -- "$1" && cd -- "$1"
+}
+
+# Copy the current working directory path to the clipboard.
+cpwd() {
+  local dir="$PWD"
+  if command -v pbcopy >/dev/null 2>&1; then
+    printf '%s' "$dir" | pbcopy
+  elif command -v wl-copy >/dev/null 2>&1; then
+    printf '%s' "$dir" | wl-copy
+  elif command -v xclip >/dev/null 2>&1; then
+    printf '%s' "$dir" | xclip -selection clipboard
+  elif command -v xsel >/dev/null 2>&1; then
+    printf '%s' "$dir" | xsel --clipboard --input
+  else
+    echo "未找到剪贴板工具（pbcopy / wl-copy / xclip / xsel）。" >&2
+    return 1
+  fi
+  echo "已复制: $dir"
+}
+
+# Inspect listening TCP ports: `port` (all) or `port <number>`.
+port() {
+  if [ $# -eq 0 ]; then
+    if command -v lsof >/dev/null 2>&1; then
+      lsof -nP -iTCP -sTCP:LISTEN
+    elif command -v ss >/dev/null 2>&1; then
+      ss -tlnp
+    else
+      echo '需要 lsof 或 ss。' >&2
+      return 1
+    fi
+    return
+  fi
+
+  local p="$1"
+  [[ "$p" == <-> ]] || { echo 'usage: port [port_number]'; return 1; }
+
+  if command -v lsof >/dev/null 2>&1; then
+    lsof -nP -iTCP:"$p" -sTCP:LISTEN
+  elif command -v ss >/dev/null 2>&1; then
+    ss -tlnp "sport = :$p"
+  else
+    echo '需要 lsof 或 ss。' >&2
+    return 1
+  fi
+}
+
+# Terminate process(es) listening on a TCP port: `killport <port> [signal]`.
+killport() {
+  local p="${1:-}"
+  local sig="${2:-9}"
+  [[ "$p" == <-> ]] || { echo 'usage: killport <port_number> [signal]'; return 1; }
+
+  if ! command -v lsof >/dev/null 2>&1; then
+    echo 'killport 需要 lsof。' >&2
+    return 1
+  fi
+
+  local -a pids
+  pids=("${(@f)$(lsof -nP -t -iTCP:"$p" -sTCP:LISTEN 2>/dev/null | sort -u)}")
+  if (( ${#pids[@]} == 0 )) || [ -z "${pids[1]}" ]; then
+    echo "端口 $p 未被监听。"
+    return 1
+  fi
+
+  lsof -nP -iTCP:"$p" -sTCP:LISTEN
+  kill -"$sig" "${pids[@]}"
+}
+
+# Extract common archive formats without memorizing flags.
+extract() {
+  [ $# -ge 1 ] || { echo 'usage: extract <archive...>'; return 1; }
+
+  local file rc=0
+  for file in "$@"; do
+    if [ ! -f "$file" ]; then
+      echo "extract: 文件不存在 '$file'" >&2
+      rc=1
+      continue
+    fi
+
+    case "${file:l}" in
+      *.tar.bz2|*.tbz2)  tar xjf "$file" ;;
+      *.tar.gz|*.tgz)    tar xzf "$file" ;;
+      *.tar.xz|*.txz)    tar xJf "$file" ;;
+      *.tar.zst|*.tzst)  tar --zstd -xf "$file" ;;
+      *.tar)             tar xf "$file" ;;
+      *.bz2)             bunzip2 -k "$file" ;;
+      *.gz)              gunzip -k "$file" ;;
+      *.xz)              unxz -k "$file" ;;
+      *.zst)             zstd -d "$file" ;;
+      *.zip|*.jar|*.war) unzip "$file" ;;
+      *.7z)              7z x "$file" ;;
+      *.rar)             unrar x "$file" ;;
+      *)
+        echo "extract: 不支持的格式 '$file'" >&2
+        rc=1
+        ;;
+    esac || rc=1
+  done
+  return $rc
+}
+
+# Enable terminal proxy for the current shell:
+# `proxy` (auto-detect macOS system proxy or fallback 7890), `proxy 7897`,
+# `proxy socks5://127.0.0.1:1080`, or `proxy status`.
+proxy() {
+  if [[ "${1:-}" == "status" ]]; then
+    if [ -n "${http_proxy:-}${https_proxy:-}${all_proxy:-}" ]; then
+      printf 'http_proxy=%s\nhttps_proxy=%s\nall_proxy=%s\n' \
+        "${http_proxy:-}" "${https_proxy:-}" "${all_proxy:-}"
+    else
+      echo "当前终端未启用代理。"
+    fi
+    return 0
+  fi
+
+  local url="${1:-}"
+  if [ -z "$url" ]; then
+    if [ -n "${DEFAULT_PROXY_URL:-}" ]; then
+      url="$DEFAULT_PROXY_URL"
+    elif [ -n "${DEFAULT_PROXY_PORT:-}" ]; then
+      url="http://127.0.0.1:${DEFAULT_PROXY_PORT}"
+    elif [[ "$OSTYPE" == darwin* ]] && command -v scutil >/dev/null 2>&1; then
+      local sys_proxy
+      sys_proxy="$(scutil --proxy 2>/dev/null | awk '
+        /HTTPEnable : 1/ { hen=1 }
+        /HTTPProxy :/ { hh=$3 }
+        /HTTPPort :/ { hp=$3 }
+        /SOCKSEnable : 1/ { sen=1 }
+        /SOCKSProxy :/ { sh=$3 }
+        /SOCKSPort :/ { sp=$3 }
+        END {
+          if (hen && hh != "" && hp != "") printf "http://%s:%s", hh, hp
+          else if (sen && sh != "" && sp != "") printf "socks5://%s:%s", sh, sp
+        }
+      ')"
+      url="${sys_proxy:-http://127.0.0.1:7890}"
+    else
+      url="http://127.0.0.1:7890"
+    fi
+  elif [[ "$url" == <-> ]]; then
+    url="http://127.0.0.1:${url}"
+  elif [[ "$url" != *://* ]]; then
+    url="http://${url}"
+  fi
+
+  export http_proxy="$url" https_proxy="$url" all_proxy="$url"
+  export HTTP_PROXY="$url" HTTPS_PROXY="$url" ALL_PROXY="$url"
+  if [ -z "${no_proxy:-}" ]; then
+    export no_proxy="localhost,127.0.0.1,::1,.local"
+    export NO_PROXY="$no_proxy"
+  fi
+  echo "终端代理已开启: $url"
+}
+
+# Disable terminal proxy for the current shell.
+unproxy() {
+  unset http_proxy https_proxy all_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY
+  echo "终端代理已关闭。"
+}
+
+# Show local LAN IP and public egress IP.
+myip() {
+  local lan="" pub="" iface=""
+
+  if [[ "$OSTYPE" == darwin* ]]; then
+    iface="$(route -n get default 2>/dev/null | awk '/interface:/{print $2; exit}')"
+    [ -n "$iface" ] && lan="$(ipconfig getifaddr "$iface" 2>/dev/null)"
+    [ -z "$lan" ] && lan="$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null)"
+  elif command -v hostname >/dev/null 2>&1; then
+    lan="$(hostname -I 2>/dev/null | awk '{print $1}')"
+  fi
+
+  if command -v curl >/dev/null 2>&1; then
+    pub="$(curl -fsSL --max-time 3 https://api.ipify.org 2>/dev/null || curl -fsSL --max-time 3 https://ifconfig.me/ip 2>/dev/null)"
+  fi
+
+  printf 'Local : %s\n' "${lan:-unavailable}"
+  printf 'Public: %s\n' "${pub:-unavailable}"
 }
 
 # dh = dotfiles help: view full cheatsheet, a section (`dh vim`, `dh surround`), or search (`dh 书签`).

@@ -70,6 +70,18 @@
 | `mtr <主机>` | 路由追踪 + 丢包延迟诊断（Homebrew） |
 | `ffmpeg` | 音视频转码与剪辑（Homebrew） |
 
+### 实用目录、端口与网络函数（`common.zsh`）
+
+| 命令 | 作用与示例 |
+| --- | --- |
+| `mkcd <目录>` | 新建目录（含父目录）并立即 `cd` 进入 |
+| `cpwd` | 复制当前目录路径到系统剪贴板并回显（跨 macOS / Linux） |
+| `extract <压缩包...>` | 万能解压（`.tar.gz` / `.tar.xz` / `.tar.zst` / `.zip` / `.7z` / `.gz` 等） |
+| `port [端口]` | 查看本机所有监听 TCP 端口，或指定端口的占用进程（如 `port 3000`） |
+| `killport <端口> [信号]` | 查看并终止监听指定端口的进程（默认信号 `9`，可传 `15` 优雅退出） |
+| `proxy [端口\|URL\|status]` / `unproxy` | 当前终端开关代理（无参自动读 macOS 系统代理或默认 `7890`，如 `proxy 7897`） |
+| `myip` | 一次查看本机局域网 IP 与公网出口 IP |
+
 ---
 
 ## 3. Git & Lazygit
@@ -84,7 +96,7 @@
 | `gsm` | 自动识别 `main`/`master` 并执行 `git switch <主干> && git pull` |
 | `gswt <分支>` | 自动 `fetch` 并跟踪远程分支（支持 `gswt feat/foo` 或 `gswt origin/feat/foo`） |
 | `gsync [主干]` | `git fetch --prune origin && git rebase origin/<主干>`（当前分支同步主干） |
-| `gcm` / `gcan` / `gundo` | `git commit -m` / 追加进上次提交（`--amend --no-edit`） / 软撤回上次提交（`reset --soft HEAD~1`） |
+| `gcm` / `gcan` / `gundo` / `grs` | `git commit -m` / 追加进上次提交（`--amend --no-edit`） / 软撤回上次提交（`reset --soft HEAD~1`） / 丢弃改动（`git restore`） |
 | `gp` / `gpf` / `gl` | `git push` / 安全强推（`--force-with-lease`） / `git pull` |
 | `glg` | 彩色图形化提交历史日志 |
 | `fco` | `fzf` 模糊选择本地或远程分支并切换 |
@@ -278,6 +290,8 @@ chezmoi update                            # 从远端拉取并应用
 | 命令 | 作用与示例 |
 | --- | --- |
 | `fixapp [路径或应用名...]` | 移除 Gatekeeper 隔离属性（`xattr -r -d com.apple.quarantine`），修复“应用已损坏，无法打开”；不传参时用 `fzf` 从 `Applications` 多选，权限不足自动 `sudo` |
+| `flushdns` | 刷新 macOS DNS 缓存（`dscacheutil -flushcache` + `killall -HUP mDNSResponder`） |
+| `cdf` | 终端跳转到当前 Finder 最前端打开的目录（反向操作用系统自带 `open .`） |
 | `gkeys [关键词]` | 快捷查看 Ghostty 快捷键速查（等价于 `dh ghostty`） |
 
 ### macOS 配套效率工具（`dot_Brewfile`）

@@ -74,3 +74,21 @@ fixapp() {
 
   return $rc
 }
+
+# 刷新 macOS DNS 缓存（修改 /etc/hosts 或切换网络后生效）。
+flushdns() {
+  sudo dscacheutil -flushcache && sudo killall -HUP mDNSResponder && echo "DNS 缓存已刷新。"
+}
+
+# 跳转到当前 Finder 最前端窗口所在的目录。
+cdf() {
+  local dir
+  dir="$(osascript -e 'tell application "Finder" to if (count of Finder windows) > 0 then get POSIX path of (target of front Finder window as alias)' 2>/dev/null)"
+  if [ -n "$dir" ]; then
+    cd -- "$dir" || return 1
+    pwd
+  else
+    echo "未检测到已打开的 Finder 窗口。" >&2
+    return 1
+  fi
+}
