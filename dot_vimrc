@@ -15,12 +15,14 @@ set wildmenu
 set showmatch
 set matchtime=2
 set laststatus=2
-set showtabline=2
+set showtabline=1
 set cmdheight=1
 set wrap
 set updatetime=1000
+set timeoutlen=300
+set ttimeoutlen=10
 set cursorline
-set signcolumn=yes
+set signcolumn=auto
 set display=lastline
 set linebreak
 " 默认关闭不可见字符显示，排查 Tab / 行尾空格时可用 :set list! 按需切换。
@@ -48,7 +50,6 @@ set softtabstop=4
 set expandtab
 set smarttab
 set autoindent
-set smartindent
 set autoread
 set switchbuf=useopen,usetab,newtab
 set splitbelow
@@ -113,10 +114,10 @@ execute 'nnoremap <silent> <Leader>y "' . s:clip . 'y'
 execute 'xnoremap <silent> <Leader>y "' . s:clip . 'y'
 execute 'nnoremap <silent> <Leader>p "' . s:clip . 'p'
 execute 'nnoremap <silent> <Leader>P "' . s:clip . 'P'
-execute 'xnoremap <silent> <Leader>p "_d"' . s:clip . 'P'
+execute 'xnoremap <silent> <Leader>p "' . s:clip . 'P'
 nnoremap <silent> <Leader>d "_d
 xnoremap <silent> <Leader>d "_d
-xnoremap <silent> p "_dP
+xnoremap <silent> p P
 
 " 选词 / 全选并返回原位置 / 快速确认替换当前词。
 nnoremap <Leader>v viw
@@ -128,7 +129,11 @@ nnoremap <Leader>r g*:%s///gc<Left><Left><Left>
 xnoremap > >gv
 xnoremap < <gv
 
-" 分屏创建与尺寸调整（与 VSCodeVim 对齐：h/k 增宽/增高，l/j 减宽/减高）。
+" 分屏创建、切焦点与尺寸调整（与 VSCodeVim 对齐：h/k 增宽/增高，l/j 减宽/减高）。
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
 nnoremap <Leader>sv :vsplit<CR>
 nnoremap <Leader>sh :split<CR>
 nnoremap <Leader>k :resize +2<CR>

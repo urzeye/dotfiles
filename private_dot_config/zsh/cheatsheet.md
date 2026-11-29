@@ -139,13 +139,14 @@
 | `空格 + p` / `空格 + P` | Normal | 从系统剪贴板粘贴（光标后 / 光标前） |
 | `空格 + p` | Visual | 用系统剪贴板替换选中文本（不污染任何寄存器） |
 | `空格 + d` | Normal / Visual | 删除到黑洞寄存器（`"_d`，绝不覆盖剪贴板与寄存器） |
-| `p` | Visual | 粘贴后不将旧选中文本覆盖进寄存器（`"_dP`） |
+| `p` | Visual | 粘贴后不将旧选中文本覆盖进寄存器（原生 `P`，行尾不错位） |
 | `>` / `<` | Visual | 缩进 / 反缩进并保持选中状态 |
 | `空格 + v` | Normal | 选中光标下整个单词（`viw`） |
 | `空格 + a` / `空格 + '` | Normal | 标记位置并全选（`maggVG`） / 跳回原标记位置（`` `a ``） |
 | `空格 + r` | Normal | 快速全局确认替换光标下单词（`g*:%s///gc`） |
 | `空格 + sv` / `空格 + sh` | Normal | 向右竖分屏（`:vsplit`） / 向下横分屏（`:split`） |
-| `空格 + h/j/k/l` | Normal | 微调当前分屏宽度 / 高度 |
+| `Ctrl+H/J/K/L` | Normal | 在分屏之间切换焦点（与 VS Code 对齐） |
+| `空格 + h/j/k/l` | Normal | 微调当前分屏尺寸（`h/k` 增宽/增高，`l/j` 减宽/减高） |
 
 > **记忆口诀**：`jk`/`jj` 退出、`H`/`L` 首尾、**双空格清高亮**、**`空格+y/p/d` 显式管剪贴板与黑洞删除**。
 
@@ -322,7 +323,8 @@ chezmoi update                            # 从远端拉取并应用
 | --- | --- | --- |
 | `Ctrl+H/J/K/L` | 全局 / QuickOpen / 补全 | 切窗格焦点；在 QuickOpen 与代码建议弹窗中 `Ctrl+K/J` 上/下选 |
 | `Ctrl+F` / `Ctrl+B` | Vim Insert / Normal | Insert 下右/左移一格；Normal 下向下/向上翻页 |
-| `Ctrl+A/E/D/U` | Vim Insert | 移到行首 / 行尾 / 下移 / 上移 |
+| `Ctrl+A` / `Ctrl+E` | Vim Insert | 移到行首 / 行尾 |
+| `Ctrl+O` / `Ctrl+I` | Vim Normal | 跳转历史后退 / 前进（jumplist） |
 | `Ctrl+W` / `Ctrl+Shift+W` | 编辑器 | Smart Select 扩大 / 缩小语义选区 |
 | `Ctrl+Q` | 编辑器 | 显示悬浮文档（Normal 下也可用 `K`） |
 | `Shift Shift` / `Cmd+E` | 全局 | 快速打开文件 / 最近打开文件 |
