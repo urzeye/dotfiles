@@ -42,7 +42,8 @@ fixapp() {
     targets=("$@")
   fi
 
-  local arg target name
+  local arg target name err
+  local -a err_lines
   local rc=0
   for arg in "${targets[@]}"; do
     target="$arg"
@@ -63,12 +64,36 @@ fixapp() {
       continue
     fi
 
-    if xattr -r -d com.apple.quarantine "$target" 2>/dev/null; then
+    if err="$(xattr -r -d com.apple.quarantine "$target" 2>&1)"; then
       echo "已放行: $target"
-    elif sudo xattr -r -d com.apple.quarantine "$target"; then
-      echo "已放行 (sudo): $target"
+      continue
+    fi
+
+    if [[ "$err" == *"Permission denied"* ]]; then
+      if sudo -n true 2>/dev/null || sudo -v; then
+        if err="$(sudo xattr -r -d com.apple.quarantine "$target" 2>&1)"; then
+          echo "已放行 (sudo): $target"
+          continue
+        fi
+      else
+        rc=1
+        continue
+      fi
+    fi
+
+    rc=1
+    if [[ "$err" == *"Operation not permitted"* ]]; then
+      echo "fixapp: 无法放行 '$target'（被 macOS 系统策略拦截: Operation not permitted）" >&2
+      echo "提示:" >&2
+      echo "  1. 若为已签名/公证的正常应用，可直接双击打开，或在「系统设置 → 隐私与安全性」底部点「仍要打开」" >&2
+      echo "  2. 若需由终端移除隔离属性，请在「系统设置 → 隐私与安全性 → App 管理」（或「完全磁盘访问权限」）中允许当前终端，彻底退出并重启终端后重试" >&2
     else
-      rc=1
+      err_lines=("${(@f)err}")
+      echo "fixapp: 放行失败 '$target':" >&2
+      printf '  %s\n' "${err_lines[@]:0:5}" >&2
+      if (( ${#err_lines[@]} > 5 )); then
+        echo "  ...（共 ${#err_lines[@]} 条错误，已省略其余 $(( ${#err_lines[@]} - 5 )) 条）" >&2
+      fi
     fi
   done
 
