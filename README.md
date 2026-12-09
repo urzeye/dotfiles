@@ -68,6 +68,7 @@ CLI 工具统一使用 `latest`，运行时按主/次版本（或 LTS）跟踪�
 
 ```bash
 mise upgrade
+brew upgrade urzeye/tap/lazyssh  # macOS 上 lazyssh 由 Homebrew tap 安装
 ```
 
 ### 修改并提交配置

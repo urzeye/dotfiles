@@ -1,3 +1,6 @@
+# 第三方 tap
+tap "urzeye/tap"
+
 # CLI 基础依赖与实用工具
 brew "chezmoi"
 brew "ffmpeg"
@@ -8,6 +11,7 @@ brew "mole"
 brew "mtr"
 brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
+cask "urzeye/tap/lazyssh"
 
 # 桌面应用与字体
 cask "1password"
