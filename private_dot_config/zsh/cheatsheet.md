@@ -310,7 +310,6 @@ chezmoi update                            # 从远端拉取并应用
 | Mos / BetterDisplay / Amphetamine | 鼠标平滑滚动 / 外接屏 HiDPI 与亮度 / 防休眠 |
 | Beyond Compare / Reqable | 文件与目录三方对比 / HTTP 抓包与接口调试 |
 | Mole（`mole`） | macOS 空间与缓存清理工具 |
-| lazyssh（`urzeye/tap`） | SSH 主机管理 TUI，升级用 `brew upgrade urzeye/tap/lazyssh`（Linux 由 `mr setup` 写入 `config.local.toml` 经 mise 安装） |
 
 ---
 

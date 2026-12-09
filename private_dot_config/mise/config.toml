@@ -16,6 +16,7 @@ bat = "latest"
 eza = "latest"
 fd = "latest"
 fzf = "latest"
+"github:urzeye/lazyssh" = "latest"
 glow = "latest"
 lazygit = "latest"
 ripgrep = "latest"
@@ -91,8 +92,6 @@ if [ "$(uname -s)" = "Darwin" ] && command -v brew >/dev/null 2>&1; then
   [ -f "$BREWFILE" ] && brew bundle install --file="$BREWFILE" --no-upgrade
 else
   echo "📦 2/5 跳过 Homebrew（非 macOS 环境）。"
-  # macOS 通过 Brewfile 安装 lazyssh；Linux 写入本机覆盖配置，避免污染受管文件
-  command -v lazyssh >/dev/null 2>&1 || mise use --path "$HOME/.config/mise/config.local.toml" github:urzeye/lazyssh@latest
 fi
 
 echo "🧩 3/5 应用 chezmoi dotfiles..."
